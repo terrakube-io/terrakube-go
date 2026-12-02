@@ -4,7 +4,7 @@ go 1.27
 
 require (
 	github.com/getkin/kin-openapi v0.153.0
-	github.com/oasdiff/oasdiff v1.39.0
+	github.com/oasdiff/oasdiff v1.41.0
 	github.com/terrakube-io/terrakube-go v0.0.0-00010101000000-000000000000
 	mvdan.cc/gofumpt v0.12.0
 )
