@@ -364,3 +364,32 @@ func TestCreateFields_ToMany(t *testing.T) {
 		t.Errorf("ID = %q, want %q", nc.ID, "nc-1")
 	}
 }
+
+func TestCreateFields_ClientAssignedID(t *testing.T) {
+	t.Parallel()
+	srv := testutil.NewServer(t)
+	srv.HandleFunc("POST /api/v1/action", func(w http.ResponseWriter, r *http.Request) {
+		got := decodeDocument(t, r)
+		want := map[string]any{"data": map[string]any{"type": "action", "id": "docs", "attributes": map[string]any{"active": false}}}
+		if !reflect.DeepEqual(got, want) {
+			t.Errorf("document = %v", got)
+		}
+		testutil.WriteJSONAPI(t, w, http.StatusCreated, &terrakube.Action{ID: "docs"})
+	})
+	_, err := newTestClient(t, srv).Actions.CreateFields(context.Background(), terrakube.Patch{CreateID: "docs", Attributes: map[string]any{"active": false}})
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestListTopLevelWorkspace(t *testing.T) {
+	t.Parallel()
+	srv := testutil.NewServer(t)
+	srv.HandleFunc("GET /api/v1/workspace", func(w http.ResponseWriter, r *http.Request) {
+		testutil.WriteJSONAPIList(t, w, http.StatusOK, []*terrakube.Workspace{{ID: "one"}})
+	})
+	items, err := newTestClient(t, srv).Workspaces.ListTopLevel(t.Context(), nil)
+	if err != nil || len(items) != 1 || items[0].ID != "one" {
+		t.Fatalf("got %v, %v", items, err)
+	}
+}

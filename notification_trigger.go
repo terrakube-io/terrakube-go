@@ -171,3 +171,9 @@ func (s *NotificationTriggerService) DeleteByConfiguration(ctx context.Context, 
 
 	return s.del(ctx, s.client.apiPath("notification_configuration", configID, "triggers", id))
 }
+
+// ListTopLevel lists notification_trigger resources accessible to the caller across all parents.
+func (s *NotificationTriggerService) ListTopLevel(ctx context.Context, opts *ListOptions) ([]*NotificationTrigger, error) {
+	path := s.client.apiPath("notification_trigger")
+	return s.list(ctx, path, opts)
+}

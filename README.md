@@ -165,6 +165,8 @@ The `APIVersion` constant tracks which Terrakube OpenAPI specification version t
 fmt.Println(terrakube.APIVersion) // "2.34.1"
 ```
 
+To check compatibility with the additional 2.34.3 snapshot, run `go -C tools/speccheck run . check --version 2.34.3 --fail-on-missing`.
+
 ## Compatibility
 
 From v1.0.0 the library follows [Semantic Versioning](https://semver.org/). Within a major version the exported API of the `terrakube` package does not change incompatibly.

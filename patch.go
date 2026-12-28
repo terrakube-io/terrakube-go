@@ -22,6 +22,8 @@ import (
 // (for example "terraformVersion" for Workspace.IaCVersion). Values are
 // encoded with encoding/json; a nil value sends null.
 type Patch struct {
+	// CreateID supplies a client-assigned primary key on POST. Updates use the path ID.
+	CreateID      string
 	Attributes    map[string]any
 	Relationships map[string]Relationship
 }
@@ -194,7 +196,7 @@ func sentEntity[T any](res *patchResource) *T {
 // Only the keys present in p are sent, so the server applies its defaults to
 // every other attribute.
 func (s *crudService[T]) createFields(ctx context.Context, path string, p Patch) (*T, error) {
-	res, err := p.resource(jsonapiTypeOf[T](), "")
+	res, err := p.resource(jsonapiTypeOf[T](), p.CreateID)
 	if err != nil {
 		return nil, err
 	}

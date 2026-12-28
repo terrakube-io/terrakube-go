@@ -159,3 +159,9 @@ func (s *ImplementationService) Delete(ctx context.Context, orgID, providerID, v
 	path := s.client.apiPath("organization", orgID, "provider", providerID, "version", versionID, "implementation", id)
 	return s.del(ctx, path)
 }
+
+// ListTopLevel lists implementation resources accessible to the caller across all parents.
+func (s *ImplementationService) ListTopLevel(ctx context.Context, opts *ListOptions) ([]*Implementation, error) {
+	path := s.client.apiPath("implementation")
+	return s.list(ctx, path, opts)
+}

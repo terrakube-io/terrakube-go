@@ -5,6 +5,7 @@
 | File | Source | Fetched |
 |------|--------|---------|
 | `v2.34.1.json` | `GET /doc` of a Terrakube 2.34.1 API server (docker-compose stack) | 2026-11-13 |
+| `v2.34.3.json` | `GET /doc` of a Terrakube 2.34.3 API server (Minikube) | 2026-12-28 |
 
 ## Format
 

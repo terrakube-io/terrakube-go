@@ -390,14 +390,20 @@ func TestByID_List_Options(t *testing.T) {
 	}
 
 	srv.HandleFunc("GET /api/v1/runTrigger", func(w http.ResponseWriter, r *http.Request) {
+		if q := r.URL.Query(); q.Get("sort") != "id" || q.Has("page[totals]") {
+			t.Errorf("unexpected query %v", q)
+		}
 		want := `sourceWorkspace.id=="s";destinationWorkspace.id=="d"`
 		if got := r.URL.Query().Get("filter[runTrigger]"); got != want {
 			t.Errorf("filter[runTrigger] = %q, want %q", got, want)
 		}
 		testutil.WriteJSONAPIList(t, w, http.StatusOK, []*terrakube.RunTrigger{})
 	})
-	if _, err := c.RunTriggers.ListTopLevel(context.Background(), &terrakube.ListOptions{Filter: `sourceWorkspace.id=="s";destinationWorkspace.id=="d"`}); err != nil {
-		t.Fatalf("ListTopLevel: unexpected error: %v", err)
+	if rows, err := c.RunTriggers.ListTopLevel(context.Background(), &terrakube.ListOptions{Sort: "id", Filter: `sourceWorkspace.id=="s";destinationWorkspace.id=="d"`}); err != nil || len(rows) != 0 {
+		t.Fatalf("ListTopLevel: %d results, error %v", len(rows), err)
+	}
+	if _, err := c.RunTriggers.ListTopLevel(t.Context(), &terrakube.ListOptions{Page: 1}); !isValidationErr(err) {
+		t.Fatalf("expected unsupported paging error, got %v", err)
 	}
 
 	// These collections are not paged, so a page request is refused before it is sent.

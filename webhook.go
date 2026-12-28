@@ -320,3 +320,15 @@ func (s *WebhookEventService) GetByID(ctx context.Context, id string) (*WebhookE
 
 	return s.get(ctx, s.client.apiPath("webhook_event", id))
 }
+
+// ListTopLevel lists webhook resources accessible to the caller across all parents.
+func (s *WebhookService) ListTopLevel(ctx context.Context, opts *ListOptions) ([]*Webhook, error) {
+	path := s.client.apiPath("webhook")
+	return s.list(ctx, path, opts)
+}
+
+// ListTopLevel lists webhook_event resources accessible to the caller across all parents.
+func (s *WebhookEventService) ListTopLevel(ctx context.Context, opts *ListOptions) ([]*WebhookEvent, error) {
+	path := s.client.apiPath("webhook_event")
+	return s.list(ctx, path, opts)
+}
