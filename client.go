@@ -54,6 +54,12 @@ func (c *Client) doList[T any](req *http.Request) ([]*T, *pageInfo, error) {
 		return nil, nil, nil
 	}
 
+	if include := req.URL.Query().Get("include"); include != "" {
+		bodyBytes, err = inlineIncludes(bodyBytes, include)
+		if err != nil {
+			return nil, nil, fmt.Errorf("decoding included resources: %w", err)
+		}
+	}
 	items, err := jsonapi.UnmarshalManyPayload(bytes.NewReader(bodyBytes), reflect.TypeFor[*T]())
 	if err != nil {
 		// A to-one relationship path (a workspace's webhook) answers with one

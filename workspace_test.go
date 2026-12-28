@@ -472,3 +472,28 @@ func TestWorkspaceService_UpdateFields_EmptyID(t *testing.T) {
 	_, err = client.Workspaces.UpdateFields(context.Background(), "org-1", "", testPatch)
 	assertValidationError(t, err, "workspaceID")
 }
+
+func TestWorkspaceListWithReciprocalIncludes(t *testing.T) {
+	t.Parallel()
+	srv := testutil.NewServer(t)
+	srv.HandleFunc("GET /api/v1/workspace", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/vnd.api+json")
+		_, _ = io.WriteString(w, `{
+ "data":[{"id":"w","type":"workspace","relationships":{
+ "organization":{"data":{"id":"o","type":"organization"}},
+ "project":{"data":{"id":"p","type":"project"}}}}],
+ "included":[
+ {"id":"p","type":"project","attributes":{"name":"app"},"relationships":{"organization":{"data":{"type":"organization","id":"o"}}}},
+ {"id":"o","type":"organization","attributes":{"name":"team"},"relationships":{"project":{"data":[{"type":"project","id":"p"}]}}}
+ ]}`)
+	})
+	client := newTestClient(t, srv)
+	rows, err := client.Workspaces.ListTopLevel(t.Context(), &terrakube.ListOptions{Include: "organization.project,project"})
+	if err != nil || len(rows) != 1 {
+		t.Fatalf("list: %v (%d rows)", err, len(rows))
+	}
+	w := rows[0]
+	if w.Organization == nil || w.Organization.Name != "team" || len(w.Organization.Projects) != 1 || w.Organization.Projects[0].Name != "app" || w.Project == nil || w.Project.Name != "app" || w.Project.Organization != nil {
+		t.Fatalf("unexpected included resources: %+v", w)
+	}
+}
