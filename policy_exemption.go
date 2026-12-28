@@ -153,3 +153,9 @@ func (s *PolicyExemptionService) DeleteByID(ctx context.Context, id string) erro
 
 	return s.del(ctx, s.client.apiPath("policy_exemption", id))
 }
+
+// ListTopLevel lists policy_exemption resources accessible to the caller across all parents.
+func (s *PolicyExemptionService) ListTopLevel(ctx context.Context, opts *ListOptions) ([]*PolicyExemption, error) {
+	path := s.client.apiPath("policy_exemption")
+	return s.list(ctx, path, opts)
+}

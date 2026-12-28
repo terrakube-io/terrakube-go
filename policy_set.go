@@ -161,3 +161,9 @@ func (s *PolicySetService) DeleteByID(ctx context.Context, id string) error {
 
 	return s.del(ctx, s.client.apiPath("policy_set", id))
 }
+
+// ListTopLevel lists policy_set resources accessible to the caller across all parents.
+func (s *PolicySetService) ListTopLevel(ctx context.Context, opts *ListOptions) ([]*PolicySet, error) {
+	path := s.client.apiPath("policy_set")
+	return s.list(ctx, path, opts)
+}

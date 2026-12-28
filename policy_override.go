@@ -2,6 +2,9 @@ package terrakube
 
 import (
 	"context"
+	"fmt"
+	"net/http"
+	"strings"
 	"time"
 )
 
@@ -120,4 +123,37 @@ func (s *PolicyOverrideService) UpdateFields(ctx context.Context, orgID, jobID, 
 
 	path := s.client.apiPath("organization", orgID, "job", jobID, "policyEvaluation", policyEvaluationID, "override", id)
 	return s.updateFields(ctx, path, id, p)
+}
+
+// Apply overrides a soft policy failure through the server's policy-check
+// action. The server authorizes the user and assigns the actor and timestamp.
+func (s *PolicyOverrideService) Apply(ctx context.Context, orgID, jobID, evaluationID, justification string) (*PolicyOverride, error) {
+	if strings.TrimSpace(justification) == "" {
+		return nil, &ValidationError{Field: "justification", Message: "must not be blank"}
+	}
+	// The action only takes an evaluation ID. Check its parent path first.
+	evaluation, err := s.client.PolicyEvaluations.Get(ctx, orgID, jobID, evaluationID)
+	if err != nil {
+		return nil, err
+	}
+	if evaluation.ID != evaluationID {
+		return nil, fmt.Errorf("unexpected evaluation ID %q", evaluation.ID)
+	}
+	if evaluation.Override != nil && evaluation.Override.ID != "" {
+		return nil, fmt.Errorf("evaluation %s already has an override", evaluationID)
+	}
+	req, err := s.client.requestRaw(ctx, http.MethodPost, "/remote/tfe/v2/policy-checks/"+evaluationID+"/actions/override", map[string]string{"justification": justification})
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("Accept", "application/vnd.api+json")
+	if _, err = s.client.doRaw(req, nil); err != nil {
+		return nil, err
+	}
+	path := s.client.apiPath("organization", orgID, "job", jobID, "policyEvaluation", evaluationID, "override")
+	result, err := s.get(ctx, path)
+	if err != nil {
+		return nil, fmt.Errorf("override accepted but readback failed: %w", err)
+	}
+	return result, nil
 }
