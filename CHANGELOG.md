@@ -6,6 +6,10 @@ Releases up to v0.5.0 are described in the [GitHub release notes](https://github
 
 ## [Unreleased]
 
+### Added
+
+- Target Terrakube 2.34.3. Set `Patch.CreateID` for client-assigned IDs on sparse creates. Leave it empty for server-generated IDs. Use `ListTopLevel` on supported services to read across accessible parents.
+
 ## [1.5.0] - 2026-11-22
 
 ### Breaking changes

@@ -115,3 +115,9 @@ func (s *ProjectService) Delete(ctx context.Context, orgID, id string) error {
 	path := s.client.apiPath("organization", orgID, "project", id)
 	return s.del(ctx, path)
 }
+
+// ListTopLevel lists project resources accessible to the caller across all parents.
+func (s *ProjectService) ListTopLevel(ctx context.Context, opts *ListOptions) ([]*Project, error) {
+	path := s.client.apiPath("project")
+	return s.list(ctx, path, opts)
+}

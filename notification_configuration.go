@@ -200,3 +200,9 @@ func (s *NotificationConfigurationService) DeleteByID(ctx context.Context, id st
 
 	return s.del(ctx, s.client.apiPath("notification_configuration", id))
 }
+
+// ListTopLevel lists notification_configuration resources accessible to the caller across all parents.
+func (s *NotificationConfigurationService) ListTopLevel(ctx context.Context, opts *ListOptions) ([]*NotificationConfiguration, error) {
+	path := s.client.apiPath("notification_configuration")
+	return s.list(ctx, path, opts)
+}

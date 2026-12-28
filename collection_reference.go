@@ -106,3 +106,9 @@ func (s *CollectionReferenceService) Delete(ctx context.Context, id string) erro
 	path := s.client.apiPath("reference", id)
 	return s.del(ctx, path)
 }
+
+// ListTopLevel lists reference resources accessible to the caller across all parents.
+func (s *CollectionReferenceService) ListTopLevel(ctx context.Context, opts *ListOptions) ([]*CollectionReference, error) {
+	path := s.client.apiPath("reference")
+	return s.list(ctx, path, opts)
+}

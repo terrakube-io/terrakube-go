@@ -163,3 +163,9 @@ func (s *WorkspaceService) GetByID(ctx context.Context, id string) (*Workspace, 
 
 	return s.get(ctx, s.client.apiPath("workspace", id))
 }
+
+// ListTopLevel lists workspace resources accessible to the caller across all parents.
+func (s *WorkspaceService) ListTopLevel(ctx context.Context, opts *ListOptions) ([]*Workspace, error) {
+	path := s.client.apiPath("workspace")
+	return s.list(ctx, path, opts)
+}

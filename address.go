@@ -134,3 +134,9 @@ func (s *AddressService) Delete(ctx context.Context, orgID, jobID, id string) er
 	path := s.client.apiPath("organization", orgID, "job", jobID, "address", id)
 	return s.del(ctx, path)
 }
+
+// ListTopLevel lists address resources accessible to the caller across all parents.
+func (s *AddressService) ListTopLevel(ctx context.Context, opts *ListOptions) ([]*Address, error) {
+	path := s.client.apiPath("address")
+	return s.list(ctx, path, opts)
+}
