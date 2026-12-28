@@ -252,3 +252,30 @@ func TestPolicyOverrideService_UpdateFields_EmptyID(t *testing.T) {
 	_, err = client.PolicyOverrides.UpdateFields(context.Background(), "org-1", "job-1", "policyevaluation-1", "", testPatch)
 	assertValidationError(t, err, "policyOverrideID")
 }
+
+func TestApplyPolicyOverride(t *testing.T) {
+	t.Parallel()
+	srv := testutil.NewServer(t)
+	const path = "/api/v1/organization/org/job/42/policyEvaluation/eval"
+	srv.HandleFunc("GET "+path, func(w http.ResponseWriter, _ *http.Request) {
+		testutil.WriteJSONAPI(t, w, http.StatusOK, &terrakube.PolicyEvaluation{ID: "eval"})
+	})
+	srv.HandleFunc("POST /remote/tfe/v2/policy-checks/eval/actions/override", func(w http.ResponseWriter, r *http.Request) {
+		body := decodeDocument(t, r)
+		if len(body) != 1 || body["justification"] != "reviewed" {
+			t.Errorf("unexpected body: %v", body)
+		}
+		w.WriteHeader(http.StatusOK)
+	})
+	srv.HandleFunc("GET "+path+"/override", func(w http.ResponseWriter, _ *http.Request) {
+		testutil.WriteJSONAPI(t, w, http.StatusOK, &terrakube.PolicyOverride{ID: "review"})
+	})
+	service := newTestClient(t, srv).PolicyOverrides
+	result, err := service.Apply(t.Context(), "org", "42", "eval", "reviewed")
+	if err != nil || result.ID != "review" {
+		t.Fatalf("override = %v, err = %v", result, err)
+	}
+	if _, err := service.Apply(t.Context(), "org", "42", "eval", "  "); err == nil {
+		t.Fatal("accepted blank justification")
+	}
+}
