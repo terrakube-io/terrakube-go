@@ -80,7 +80,7 @@ func (c *Client) doList[T any](req *http.Request) ([]*T, *pageInfo, error) {
 }
 
 // APIVersion is the Terrakube OpenAPI specification version this library targets.
-const APIVersion = "2.34.3"
+const APIVersion = "2.34.1"
 
 const (
 	apiBasePath  = "/api/v1/"

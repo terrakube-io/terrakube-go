@@ -162,8 +162,10 @@ The server lets only an interactive user create tokens: `PATs.Create` answers 40
 The `APIVersion` constant tracks which Terrakube OpenAPI specification version this library targets.
 
 ```go
-fmt.Println(terrakube.APIVersion) // "2.34.3"
+fmt.Println(terrakube.APIVersion) // "2.34.1"
 ```
+
+To check compatibility with the additional 2.34.3 snapshot, run `go -C tools/speccheck run . check --version 2.34.3 --fail-on-missing`.
 
 ## Compatibility
 
