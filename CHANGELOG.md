@@ -8,6 +8,12 @@ Releases up to v0.5.0 are described in the [GitHub release notes](https://github
 
 ### Added
 
+- `RunTriggers.ListTopLevel` lists run triggers on the top-level `/runTrigger` path, for callers that know the source and destination workspace IDs but not the organization, or cannot read the destination workspace. Filter on the relationships, for example `sourceWorkspace.id=="a";destinationWorkspace.id=="b"`. The interface is `RunTriggerTopLevelLister`.
+
+## [1.6.0] - 2026-12-28
+
+### Added
+
 - Add a Terrakube 2.34.3 compatibility fixture. Set `Patch.CreateID` for client-assigned IDs on sparse creates. Leave it empty for server-generated IDs. Use `ListTopLevel` on supported services to read across accessible parents.
 - Use `PolicyOverrides.Apply` for soft policy failures. The server records the approver and timestamp.
 - Limit explicit list includes to the requested paths so reciprocal links cannot recurse indefinitely.
@@ -106,7 +112,8 @@ Targets Terrakube API 2.34.1.
 
 - `Update` sends every attribute of the struct, so start from the result of `Get`. This is now stated on every `Update` method, in the package documentation and in the README.
 
-[Unreleased]: https://github.com/terrakube-io/terrakube-go/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/terrakube-io/terrakube-go/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/terrakube-io/terrakube-go/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/terrakube-io/terrakube-go/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/terrakube-io/terrakube-go/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/terrakube-io/terrakube-go/compare/v1.2.0...v1.3.0
