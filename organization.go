@@ -4,6 +4,12 @@ import "context"
 
 // Organization represents a Terrakube organization resource.
 type Organization struct {
+	ManagedInCodeRepository    *string                      `jsonapi:"attr,managedInCodeRepository,omitempty"`
+	ManagedInCodeMode          *string                      `jsonapi:"attr,managedInCodeMode,omitempty"`
+	ProjectLandingTab          *string                      `jsonapi:"attr,projectLandingTab,omitempty"`
+	DefaultProjectID           *string                      `jsonapi:"attr,default_project_id,omitempty"`
+	DefaultAgent               *Agent                       `jsonapi:"relation,defaultAgent,omitempty"`
+	PRApplyMinRequirement      *string                      `jsonapi:"attr,prApplyMinRequirement,omitempty"`
 	ID                         string                       `jsonapi:"primary,organization"`
 	Name                       string                       `jsonapi:"attr,name"`
 	Description                *string                      `jsonapi:"attr,description"`

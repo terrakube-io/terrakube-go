@@ -7,24 +7,28 @@ import (
 
 // Module represents a Terrakube module resource.
 type Module struct {
-	ID               string           `jsonapi:"primary,module"`
-	Name             string           `jsonapi:"attr,name"`
-	Description      string           `jsonapi:"attr,description"`
-	Provider         string           `jsonapi:"attr,provider"`
-	Source           string           `jsonapi:"attr,source"`
-	Folder           *string          `jsonapi:"attr,folder"`
-	TagPrefix        *string          `jsonapi:"attr,tagPrefix"`
-	DownloadQuantity int              `jsonapi:"attr,downloadQuantity"`
-	LatestVersion    *string          `jsonapi:"attr,latestVersion,omitempty"`
-	RegistryPath     *string          `jsonapi:"attr,registryPath,omitempty"`
-	CreatedBy        *string          `jsonapi:"attr,createdBy"`
-	CreatedDate      *time.Time       `jsonapi:"attr,createdDate,rfc3339"`
-	UpdatedBy        *string          `jsonapi:"attr,updatedBy"`
-	UpdatedDate      *time.Time       `jsonapi:"attr,updatedDate,rfc3339"`
-	Organization     *Organization    `jsonapi:"relation,organization,omitempty"`
-	Vcs              *VCS             `jsonapi:"relation,vcs,omitempty"`
-	SSH              *SSH             `jsonapi:"relation,ssh,omitempty"`
-	Versions         []*ModuleVersion `jsonapi:"relation,version,omitempty"`
+	NextRefresh       *string          `jsonapi:"attr,nextRefresh,omitempty"`
+	LastRefresh       *string          `jsonapi:"attr,lastRefresh,omitempty"`
+	LastTagDetectedAt *string          `jsonapi:"attr,lastTagDetectedAt,omitempty"`
+	LastRefreshError  *string          `jsonapi:"attr,lastRefreshError,omitempty"`
+	ID                string           `jsonapi:"primary,module"`
+	Name              string           `jsonapi:"attr,name"`
+	Description       string           `jsonapi:"attr,description"`
+	Provider          string           `jsonapi:"attr,provider"`
+	Source            string           `jsonapi:"attr,source"`
+	Folder            *string          `jsonapi:"attr,folder"`
+	TagPrefix         *string          `jsonapi:"attr,tagPrefix"`
+	DownloadQuantity  int              `jsonapi:"attr,downloadQuantity"`
+	LatestVersion     *string          `jsonapi:"attr,latestVersion,omitempty"`
+	RegistryPath      *string          `jsonapi:"attr,registryPath,omitempty"`
+	CreatedBy         *string          `jsonapi:"attr,createdBy"`
+	CreatedDate       *time.Time       `jsonapi:"attr,createdDate,rfc3339"`
+	UpdatedBy         *string          `jsonapi:"attr,updatedBy"`
+	UpdatedDate       *time.Time       `jsonapi:"attr,updatedDate,rfc3339"`
+	Organization      *Organization    `jsonapi:"relation,organization,omitempty"`
+	Vcs               *VCS             `jsonapi:"relation,vcs,omitempty"`
+	SSH               *SSH             `jsonapi:"relation,ssh,omitempty"`
+	Versions          []*ModuleVersion `jsonapi:"relation,version,omitempty"`
 }
 
 // ModuleService handles communication with the module related

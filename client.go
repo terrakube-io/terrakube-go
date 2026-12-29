@@ -120,11 +120,14 @@ type ListOptions struct {
 
 // Client manages communication with the Terrakube API.
 type Client struct {
-	baseURL     *url.URL
-	token       string
-	httpClient  *http.Client
-	userAgent   string
-	insecureTLS bool
+	ProviderSigningKeys *ProviderSigningKeyService
+	Announcements       *AnnouncementService
+	ProjectTags         *ProjectTagService
+	baseURL             *url.URL
+	token               string
+	httpClient          *http.Client
+	userAgent           string
+	insecureTLS         bool
 
 	Organizations              *OrganizationService
 	Workspaces                 *WorkspaceService
@@ -321,6 +324,9 @@ func NewClient(opts ...Option) (*Client, error) {
 	c.ModuleVersions = &ModuleVersionService{client: c, filterKey: "filter[module_version]"}
 	c.GithubAppTokens = &GithubAppTokenService{client: c}
 	c.Addresses = &AddressService{client: c, filterKey: "filter[address]"}
+	c.ProjectTags = &ProjectTagService{client: c, filterKey: "filter[project_tag]"}
+	c.Announcements = &AnnouncementService{client: c, filterKey: "filter[announcement]"}
+	c.ProviderSigningKeys = &ProviderSigningKeyService{client: c, filterKey: "filter[provider_signing_key]"}
 	c.Projects = &ProjectService{client: c, filterKey: "filter[project]"}
 	c.ProjectAccess = &ProjectAccessService{client: c, filterKey: "filter[project_access]"}
 	c.Federated = &FederatedService{client: c, paged: true, filterKey: "filter[federated]"}

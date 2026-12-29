@@ -4,6 +4,7 @@ import "context"
 
 // Provider represents a Terrakube provider resource within an organization.
 type Provider struct {
+	Hosted            *bool              `jsonapi:"attr,hosted,omitempty"`
 	ID                string             `jsonapi:"primary,provider"`
 	Name              string             `jsonapi:"attr,name"`
 	Description       *string            `jsonapi:"attr,description"`

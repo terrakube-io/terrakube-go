@@ -10,6 +10,30 @@ import (
 // RequireApproveToApply and RestrictApplyToConfiguredBranch are nil when the server does not
 // return them (older Terrakube versions); a nil value is left out of requests, never sent as null.
 type Workspace struct {
+	InheritExecutionMode            *bool                        `jsonapi:"attr,inheritExecutionMode,omitempty"`
+	InheritAgent                    *bool                        `jsonapi:"attr,inheritAgent,omitempty"`
+	ProjectRemoteState              *bool                        `jsonapi:"attr,projectRemoteState,omitempty"`
+	EffectiveExecutionMode          *string                      `jsonapi:"attr,effectiveExecutionMode,omitempty"`
+	EffectiveAgentID                *string                      `jsonapi:"attr,effectiveAgentId,omitempty"`
+	DriftStatus                     *string                      `jsonapi:"attr,driftStatus,omitempty"`
+	DriftFirstSeen                  *string                      `jsonapi:"attr,driftFirstSeen,omitempty"`
+	DriftLastChecked                *string                      `jsonapi:"attr,driftLastChecked,omitempty"`
+	DriftJobID                      *int                         `jsonapi:"attr,driftJobId,omitempty"`
+	DriftDetectionEnabled           *bool                        `jsonapi:"attr,driftDetectionEnabled,omitempty"`
+	DriftScheduleMode               *string                      `jsonapi:"attr,driftScheduleMode,omitempty"`
+	DriftCron                       *string                      `jsonapi:"attr,driftCron,omitempty"`
+	DriftTimezone                   *string                      `jsonapi:"attr,driftTimezone,omitempty"`
+	DriftAutoRemediate              *bool                        `jsonapi:"attr,driftAutoRemediate,omitempty"`
+	DriftConsecutiveFailures        *int                         `jsonapi:"attr,driftConsecutiveFailures,omitempty"`
+	DriftAutoPaused                 *bool                        `jsonapi:"attr,driftAutoPaused,omitempty"`
+	DriftAdd                        *int                         `jsonapi:"attr,driftAdd,omitempty"`
+	DriftChange                     *int                         `jsonapi:"attr,driftChange,omitempty"`
+	DriftDestroy                    *int                         `jsonapi:"attr,driftDestroy,omitempty"`
+	PolicyHardViolations            *int                         `jsonapi:"attr,policyHardViolations,omitempty"`
+	PolicySoftViolations            *int                         `jsonapi:"attr,policySoftViolations,omitempty"`
+	CurrentMonthlyCost              *float64                     `jsonapi:"attr,currentMonthlyCost,omitempty"`
+	CostCurrency                    *string                      `jsonapi:"attr,costCurrency,omitempty"`
+	CostUpdatedAt                   *string                      `jsonapi:"attr,costUpdatedAt,omitempty"`
 	ID                              string                       `jsonapi:"primary,workspace"`
 	Name                            string                       `jsonapi:"attr,name"`
 	Description                     *string                      `jsonapi:"attr,description"`

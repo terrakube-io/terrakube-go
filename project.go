@@ -7,15 +7,22 @@ import (
 
 // Project represents a Terrakube project resource.
 type Project struct {
-	ID            string           `jsonapi:"primary,project"`
-	Name          string           `jsonapi:"attr,name"`
-	Description   *string          `jsonapi:"attr,description"`
-	CreatedBy     *string          `jsonapi:"attr,createdBy"`
-	CreatedDate   *time.Time       `jsonapi:"attr,createdDate,rfc3339"`
-	UpdatedBy     *string          `jsonapi:"attr,updatedBy"`
-	UpdatedDate   *time.Time       `jsonapi:"attr,updatedDate,rfc3339"`
-	Organization  *Organization    `jsonapi:"relation,organization,omitempty"`
-	ProjectAccess []*ProjectAccess `jsonapi:"relation,projectAccess,omitempty"`
+	OwnerTeam               *string          `jsonapi:"attr,ownerTeam,omitempty"`
+	LandingTab              *string          `jsonapi:"attr,landingTab,omitempty"`
+	DefaultTerraformVersion *string          `jsonapi:"attr,defaultTerraformVersion,omitempty"`
+	DefaultTemplate         *string          `jsonapi:"attr,defaultTemplate,omitempty"`
+	DefaultExecutionMode    *string          `jsonapi:"attr,defaultExecutionMode,omitempty"`
+	InheritAgent            *bool            `jsonapi:"attr,inheritAgent,omitempty"`
+	DefaultAgent            *Agent           `jsonapi:"relation,defaultAgent,omitempty"`
+	ID                      string           `jsonapi:"primary,project"`
+	Name                    string           `jsonapi:"attr,name"`
+	Description             *string          `jsonapi:"attr,description"`
+	CreatedBy               *string          `jsonapi:"attr,createdBy"`
+	CreatedDate             *time.Time       `jsonapi:"attr,createdDate,rfc3339"`
+	UpdatedBy               *string          `jsonapi:"attr,updatedBy"`
+	UpdatedDate             *time.Time       `jsonapi:"attr,updatedDate,rfc3339"`
+	Organization            *Organization    `jsonapi:"relation,organization,omitempty"`
+	ProjectAccess           []*ProjectAccess `jsonapi:"relation,projectAccess,omitempty"`
 }
 
 // ProjectService handles communication with the project-related endpoints of the Terrakube API.
