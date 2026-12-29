@@ -29,11 +29,17 @@ jobs:
         with:
           go-version: "1.27"
 
-      - name: Read the Terrakube version the library targets
+      # The SDK tracks the 2.35.0 schema before the stable server image exists.
+      # Remove the prerelease suffix when verifying the final 2.35.0 release.
+      - name: Select the Terrakube smoke test release
         id: api
         run: |
-          version=$(sed -nE 's/^const APIVersion = "(.*)"$/\1/p' client.go)
+          version=$(sed -nE 's/^const targetAPIVersion = "(.*)"$/\1/p' client.go)
           test -n "$version"
+          if [ "$version" = "2.35.0" ]; then
+            version=2.35.0-beta.7
+          fi
+          echo "Testing Terrakube $version"
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Check out the Terrakube docker-compose stack
