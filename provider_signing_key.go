@@ -59,8 +59,8 @@ func (s *ProviderSigningKeyService) Create(ctx context.Context, orgID string, pr
 		return nil, err
 	}
 
-	path := s.client.apiPath("organization", orgID, "providerSigningKey")
-	return s.create(ctx, path, providerSigningKey)
+	// Elide derives identity, fingerprint and expiration from the public key.
+	return s.CreateFields(ctx, orgID, Patch{Attributes: map[string]any{"asciiArmor": providerSigningKey.ASCIIArmor, "description": providerSigningKey.Description}})
 }
 
 // CreateFields creates a new providerSigningKey within an organization, sending only the attributes and
@@ -87,8 +87,7 @@ func (s *ProviderSigningKeyService) Update(ctx context.Context, orgID string, pr
 		return nil, err
 	}
 
-	path := s.client.apiPath("organization", orgID, "providerSigningKey", providerSigningKey.ID)
-	return s.update(ctx, path, providerSigningKey)
+	return s.UpdateFields(ctx, orgID, providerSigningKey.ID, Patch{Attributes: map[string]any{"description": providerSigningKey.Description}})
 }
 
 // UpdateFields modifies only the attributes and relationships set in p on the providerSigningKey

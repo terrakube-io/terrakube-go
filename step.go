@@ -12,8 +12,8 @@ type Step struct {
 	DeliveryRevision    *int64              `jsonapi:"attr,deliveryRevision"`
 	DeliveryState       *string             `jsonapi:"attr,deliveryState"`
 	DeliveryTimestamp   *int64              `jsonapi:"attr,deliveryTimestamp"`
-	ExecutionDurationMs *int64              `jsonapi:"attr,executionDurationMs"`
-	ExecutionPhase      *string             `jsonapi:"attr,executionPhase"`
+	ExecutionDurationMs *int64              `jsonapi:"attr,executionDurationMs,omitempty"`
+	ExecutionPhase      *string             `jsonapi:"attr,executionPhase,omitempty"`
 	Job                 *Job                `jsonapi:"relation,job,omitempty"`
 	PolicyEvaluation    []*PolicyEvaluation `jsonapi:"relation,policyEvaluation,omitempty"`
 }

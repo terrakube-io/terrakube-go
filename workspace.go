@@ -117,7 +117,7 @@ func (s *WorkspaceService) Create(ctx context.Context, orgID string, ws *Workspa
 	}
 
 	path := s.client.apiPath("organization", orgID, "workspace")
-	return s.create(ctx, path, ws)
+	return s.create(ctx, path, ws.writable())
 }
 
 // CreateFields creates a new workspace within an organization, sending only the attributes and
@@ -145,7 +145,7 @@ func (s *WorkspaceService) Update(ctx context.Context, orgID string, ws *Workspa
 	}
 
 	path := s.client.apiPath("organization", orgID, "workspace", ws.ID)
-	return s.update(ctx, path, ws)
+	return s.update(ctx, path, ws.writable())
 }
 
 // UpdateFields modifies only the attributes and relationships set in p on the workspace
@@ -192,4 +192,25 @@ func (s *WorkspaceService) GetByID(ctx context.Context, id string) (*Workspace, 
 func (s *WorkspaceService) ListTopLevel(ctx context.Context, opts *ListOptions) ([]*Workspace, error) {
 	path := s.client.apiPath("workspace")
 	return s.list(ctx, path, opts)
+}
+
+// writable returns a copy without server-managed fields that Elide rejects on writes.
+func (m Workspace) writable() *Workspace {
+	m.EffectiveAgentID = nil
+	m.EffectiveExecutionMode = nil
+	m.DriftStatus = nil
+	m.DriftFirstSeen = nil
+	m.DriftLastChecked = nil
+	m.DriftJobID = nil
+	m.DriftConsecutiveFailures = nil
+	m.DriftAutoPaused = nil
+	m.DriftAdd = nil
+	m.DriftChange = nil
+	m.DriftDestroy = nil
+	m.PolicyHardViolations = nil
+	m.PolicySoftViolations = nil
+	m.CurrentMonthlyCost = nil
+	m.CostCurrency = nil
+	m.CostUpdatedAt = nil
+	return &m
 }

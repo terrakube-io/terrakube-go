@@ -70,7 +70,7 @@ func (s *ModuleService) Create(ctx context.Context, orgID string, mod *Module) (
 	}
 
 	path := s.client.apiPath("organization", orgID, "module")
-	return s.create(ctx, path, mod)
+	return s.create(ctx, path, mod.writable())
 }
 
 // CreateFields creates a new module within an organization, sending only the attributes and
@@ -98,7 +98,7 @@ func (s *ModuleService) Update(ctx context.Context, orgID string, mod *Module) (
 	}
 
 	path := s.client.apiPath("organization", orgID, "module", mod.ID)
-	return s.update(ctx, path, mod)
+	return s.update(ctx, path, mod.writable())
 }
 
 // UpdateFields modifies only the attributes and relationships set in p on the module
@@ -128,4 +128,13 @@ func (s *ModuleService) Delete(ctx context.Context, orgID, id string) error {
 
 	path := s.client.apiPath("organization", orgID, "module", id)
 	return s.del(ctx, path)
+}
+
+// writable returns a copy without server-managed fields that Elide rejects on writes.
+func (m Module) writable() *Module {
+	m.NextRefresh = nil
+	m.LastRefresh = nil
+	m.LastTagDetectedAt = nil
+	m.LastRefreshError = nil
+	return &m
 }

@@ -84,7 +84,7 @@ func (s *ImplementationService) Create(ctx context.Context, orgID, providerID, v
 	}
 
 	path := s.client.apiPath("organization", orgID, "provider", providerID, "version", versionID, "implementation")
-	return s.create(ctx, path, impl)
+	return s.create(ctx, path, impl.writable())
 }
 
 // CreateFields creates a new implementation for a provider version, sending only the attributes and
@@ -124,7 +124,7 @@ func (s *ImplementationService) Update(ctx context.Context, orgID, providerID, v
 	}
 
 	path := s.client.apiPath("organization", orgID, "provider", providerID, "version", versionID, "implementation", impl.ID)
-	return s.update(ctx, path, impl)
+	return s.update(ctx, path, impl.writable())
 }
 
 // UpdateFields modifies only the attributes and relationships set in p on the implementation
@@ -172,4 +172,10 @@ func (s *ImplementationService) Delete(ctx context.Context, orgID, providerID, v
 func (s *ImplementationService) ListTopLevel(ctx context.Context, opts *ListOptions) ([]*Implementation, error) {
 	path := s.client.apiPath("implementation")
 	return s.list(ctx, path, opts)
+}
+
+// writable returns a copy without server-managed fields that Elide rejects on writes.
+func (m Implementation) writable() *Implementation {
+	m.SizeBytes = nil
+	return &m
 }

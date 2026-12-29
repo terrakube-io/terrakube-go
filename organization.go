@@ -87,7 +87,15 @@ func (s *OrganizationService) Update(ctx context.Context, org *Organization) (*O
 	}
 
 	path := s.client.apiPath("organization", org.ID)
-	return s.update(ctx, path, org)
+	// These relationships are server-maintained projections, even for administrators.
+	writable := *org
+	writable.ProjectSummary = nil
+	writable.ProviderPublishEvent = nil
+	updated, err := s.update(ctx, path, &writable)
+	if updated == &writable {
+		return org, err
+	}
+	return updated, err
 }
 
 // UpdateFields modifies only the attributes and relationships set in p on the organization

@@ -71,7 +71,7 @@ func (s *ProviderVersionService) Create(ctx context.Context, orgID, providerID s
 	}
 
 	path := s.client.apiPath("organization", orgID, "provider", providerID, "version")
-	return s.create(ctx, path, version)
+	return s.create(ctx, path, version.writable())
 }
 
 // CreateFields creates a new version for the given provider, sending only the attributes and
@@ -105,7 +105,7 @@ func (s *ProviderVersionService) Update(ctx context.Context, orgID, providerID s
 	}
 
 	path := s.client.apiPath("organization", orgID, "provider", providerID, "version", version.ID)
-	return s.update(ctx, path, version)
+	return s.update(ctx, path, version.writable())
 }
 
 // UpdateFields modifies only the attributes and relationships set in p on the provider version
@@ -141,4 +141,12 @@ func (s *ProviderVersionService) Delete(ctx context.Context, orgID, providerID, 
 
 	path := s.client.apiPath("organization", orgID, "provider", providerID, "version", id)
 	return s.del(ctx, path)
+}
+
+// writable returns a copy without server-managed fields that Elide rejects on writes.
+func (m ProviderVersion) writable() *ProviderVersion {
+	m.Verified = nil
+	m.SigningKey = nil
+	m.Documentation = nil
+	return &m
 }
