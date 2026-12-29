@@ -8,6 +8,8 @@ Releases up to v0.5.0 are described in the [GitHub release notes](https://github
 
 ### Added
 
+- Read project execution defaults, owner and landing tab with `Projects.Get` and default tags with `Projects.ListTags` on Terrakube 2.35.
+- Attach a collection to a project or the whole organization on Terrakube 2.35 with `CollectionReference.Scope` and `CollectionReference.Project`. Leave `Scope` unset for workspace attachments that must also work on older servers.
 - `RunTriggers.ListTopLevel` lists run triggers on the top-level `/runTrigger` path, for callers that know the source and destination workspace IDs but not the organization, or cannot read the destination workspace. Filter on the relationships, for example `sourceWorkspace.id=="a";destinationWorkspace.id=="b"`. The interface is `RunTriggerTopLevelLister`.
 
 ## [1.6.0] - 2026-12-28

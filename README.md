@@ -47,7 +47,7 @@ func main() {
 
 ### Updating
 
-`Update` sends every attribute of the struct, not only the ones you changed, so a field left at its zero value overwrites the value on the server. Fetch the resource with `Get`, change it, and pass it to `Update`:
+`Update` sends unchanged attributes too. A zero value can overwrite the value on the server. Nil optional fields tagged `omitempty`, including the 2.35 project defaults, are left out. To clear a default explicitly, use `UpdateFields`. For a full update, fetch the resource with `Get`, change it and pass it to `Update`.
 
 ```go
 ws, err := client.Workspaces.Get(ctx, orgID, wsID)
@@ -136,6 +136,7 @@ The server lets only an interactive user create tokens: `PATs.Create` answers 40
 | Address | `Addresses` | Job |
 | Project | `Projects` | Organization |
 | Project Access | `ProjectAccess` | Project |
+| Project Tag | `Projects.ListTags` | Project (Terrakube 2.35+) |
 | Federated | `Federated` | Top-level |
 | Federated Claim | `FederatedClaims` | Federated |
 | Provider | `Providers` | Organization |

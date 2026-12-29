@@ -2,11 +2,26 @@ package terrakube
 
 import "context"
 
-// CollectionReference represents a reference within a Terrakube collection.
+const (
+	// CollectionReferenceScopeWorkspace applies the collection to one workspace.
+	CollectionReferenceScopeWorkspace = "WORKSPACE"
+	// CollectionReferenceScopeProject applies the collection to all workspaces in a project.
+	CollectionReferenceScopeProject = "PROJECT"
+	// CollectionReferenceScopeOrganization applies the collection to all workspaces in the organization.
+	CollectionReferenceScopeOrganization = "ORGANIZATION"
+)
+
+// CollectionReference attaches a variable collection to a target.
+// Set Workspace and leave Scope nil for compatibility with older servers.
+// Terrakube 2.35 defaults an omitted scope to WORKSPACE. For PROJECT set
+// Project only. For ORGANIZATION leave both Workspace and Project nil.
+// Older servers omit Scope when reading a reference.
 type CollectionReference struct {
 	ID          string      `jsonapi:"primary,reference"`
 	Description *string     `jsonapi:"attr,description"`
+	Scope       *string     `jsonapi:"attr,scope,omitempty"`
 	Workspace   *Workspace  `jsonapi:"relation,workspace,omitempty"`
+	Project     *Project    `jsonapi:"relation,project,omitempty"`
 	Collection  *Collection `jsonapi:"relation,collection,omitempty"`
 }
 
@@ -73,8 +88,8 @@ func (s *CollectionReferenceService) CreateFields(ctx context.Context, orgID, co
 // Update modifies an existing collection reference using the flat endpoint.
 // The reference's ID field must be set.
 // It returns a *ValidationError if the ID is empty and a *APIError on server errors.
-// Update sends every attribute of the struct, so start from the result of Get:
-// a field left at its zero value overwrites the value on the server.
+// On Terrakube 2.35 the target is fixed at creation. Use UpdateFields for
+// description changes to avoid resending the scope and target.
 func (s *CollectionReferenceService) Update(ctx context.Context, ref *CollectionReference) (*CollectionReference, error) {
 	if err := validateID("referenceID", ref.ID); err != nil {
 		return nil, err

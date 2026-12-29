@@ -7,15 +7,24 @@ import (
 
 // Project represents a Terrakube project resource.
 type Project struct {
-	ID            string           `jsonapi:"primary,project"`
-	Name          string           `jsonapi:"attr,name"`
-	Description   *string          `jsonapi:"attr,description"`
-	CreatedBy     *string          `jsonapi:"attr,createdBy"`
-	CreatedDate   *time.Time       `jsonapi:"attr,createdDate,rfc3339"`
-	UpdatedBy     *string          `jsonapi:"attr,updatedBy"`
-	UpdatedDate   *time.Time       `jsonapi:"attr,updatedDate,rfc3339"`
-	Organization  *Organization    `jsonapi:"relation,organization,omitempty"`
-	ProjectAccess []*ProjectAccess `jsonapi:"relation,projectAccess,omitempty"`
+	ID          string  `jsonapi:"primary,project"`
+	Name        string  `jsonapi:"attr,name"`
+	Description *string `jsonapi:"attr,description"`
+	// Project defaults are available from Terrakube 2.35. Nil InheritAgent
+	// distinguishes an older response from an explicit false.
+	OwnerTeam               *string          `jsonapi:"attr,ownerTeam,omitempty"`
+	LandingTab              *string          `jsonapi:"attr,landingTab,omitempty"`
+	DefaultTerraformVersion *string          `jsonapi:"attr,defaultTerraformVersion,omitempty"`
+	DefaultTemplate         *string          `jsonapi:"attr,defaultTemplate,omitempty"`
+	DefaultExecutionMode    *string          `jsonapi:"attr,defaultExecutionMode,omitempty"`
+	InheritAgent            *bool            `jsonapi:"attr,inheritAgent,omitempty"`
+	DefaultAgent            *Agent           `jsonapi:"relation,defaultAgent,omitempty"`
+	CreatedBy               *string          `jsonapi:"attr,createdBy"`
+	CreatedDate             *time.Time       `jsonapi:"attr,createdDate,rfc3339"`
+	UpdatedBy               *string          `jsonapi:"attr,updatedBy"`
+	UpdatedDate             *time.Time       `jsonapi:"attr,updatedDate,rfc3339"`
+	Organization            *Organization    `jsonapi:"relation,organization,omitempty"`
+	ProjectAccess           []*ProjectAccess `jsonapi:"relation,projectAccess,omitempty"`
 }
 
 // ProjectService handles communication with the project-related endpoints of the Terrakube API.
@@ -73,8 +82,8 @@ func (s *ProjectService) CreateFields(ctx context.Context, orgID string, p Patch
 
 // Update modifies an existing project within an organization. The project's ID field must be set.
 // It returns a *ValidationError if orgID or the ID is empty and a *APIError on server errors.
-// Update sends every attribute of the struct, so start from the result of Get:
-// a field left at its zero value overwrites the value on the server.
+// Start from the result of Get because zero values can overwrite stored attributes.
+// Nil project defaults are omitted. Use UpdateFields to clear a default explicitly.
 func (s *ProjectService) Update(ctx context.Context, orgID string, project *Project) (*Project, error) {
 	if err := validateID("organizationID", orgID); err != nil {
 		return nil, err

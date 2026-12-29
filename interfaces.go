@@ -1320,6 +1320,11 @@ type ProjectLister interface {
 	List(ctx context.Context, orgID string, opts *ListOptions) ([]*Project, error)
 }
 
+// ProjectTagLister lists a project's default workspace tags.
+type ProjectTagLister interface {
+	ListTags(ctx context.Context, organizationID, projectID string, opts *ListOptions) ([]*ProjectTag, error)
+}
+
 // ProjectGetter retrieves a single project.
 type ProjectGetter interface {
 	Get(ctx context.Context, orgID, id string) (*Project, error)
@@ -2071,6 +2076,7 @@ var (
 	_ GithubAppTokenCRUD            = (*GithubAppTokenService)(nil)
 	_ AddressCRUD                   = (*AddressService)(nil)
 	_ ProjectCRUD                   = (*ProjectService)(nil)
+	_ ProjectTagLister              = (*ProjectService)(nil)
 	_ ProjectAccessCRUD             = (*ProjectAccessService)(nil)
 	_ FederatedCRUD                 = (*FederatedService)(nil)
 	_ FederatedClaimCRUD            = (*FederatedClaimService)(nil)
