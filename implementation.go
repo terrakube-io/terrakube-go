@@ -4,6 +4,7 @@ import "context"
 
 // Implementation represents a Terrakube provider version implementation resource.
 type Implementation struct {
+	SizeBytes           *int64           `jsonapi:"attr,sizeBytes,omitempty"`
 	ID                  string           `jsonapi:"primary,implementation"`
 	Os                  string           `jsonapi:"attr,os"`
 	Arch                string           `jsonapi:"attr,arch"`

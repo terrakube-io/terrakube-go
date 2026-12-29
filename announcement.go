@@ -36,7 +36,7 @@ func (s *AnnouncementService) List(ctx context.Context, orgID string, opts *List
 	return s.list(ctx, path, opts)
 }
 
-// Get retrieves a announcement by ID within an organization.
+// Get retrieves an announcement by ID within an organization.
 // It returns a *ValidationError if orgID or id is empty and a *APIError on server errors.
 func (s *AnnouncementService) Get(ctx context.Context, orgID, id string) (*Announcement, error) {
 	if err := validateID("organizationID", orgID); err != nil {
@@ -104,7 +104,7 @@ func (s *AnnouncementService) UpdateFields(ctx context.Context, orgID, id string
 	return s.updateFields(ctx, path, id, p)
 }
 
-// Delete removes a announcement by ID within an organization.
+// Delete removes an announcement by ID within an organization.
 // It returns a *ValidationError if orgID or id is empty and a *APIError on server errors.
 func (s *AnnouncementService) Delete(ctx context.Context, orgID, id string) error {
 	if err := validateID("organizationID", orgID); err != nil {
