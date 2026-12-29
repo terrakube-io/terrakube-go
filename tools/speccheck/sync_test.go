@@ -161,6 +161,69 @@ func TestPlanSync_DetectsNewAndRemovedAttributes(t *testing.T) {
 	}
 }
 
+func TestPlanSync_AttributesAddedAfterTarget(t *testing.T) {
+	t.Parallel()
+
+	// Simulate an older document missing both new attributes and an existing one.
+	future := []string{
+		"reference.scope", "project.ownerTeam", "project.landingTab",
+		"project.defaultTerraformVersion", "project.defaultTemplate",
+		"project.defaultExecutionMode", "project.inheritAgent",
+	}
+	data := doctoredSpec(t, realRoot(t), func(schemas map[string]any) {
+		for _, key := range append(slices.Clone(future), "project.description") {
+			typ, attr, _ := strings.Cut(key, ".")
+			props := schemas[typ].(map[string]any)["properties"].(map[string]any)
+			delete(props["attributes"].(map[string]any)["properties"].(map[string]any), attr)
+		}
+	})
+	spec := loadSpec(t, data)
+	for _, tc := range []struct {
+		version  string
+		predates bool
+	}{
+		{"2.34.1", true},
+		{"2.34.3", true},
+		{"2.35.0-beta.1", false},
+		{"2.35.0", false},
+		{"2.100.0", false},
+		{"3.0.0", false},
+	} {
+		plan, err := planSync(spec, tc.version)
+		if err != nil {
+			t.Fatalf("planSync(%s): %v", tc.version, err)
+		}
+		removed := map[string]bool{}
+		for _, d := range plan.Deprecations {
+			switch d.Model {
+			case "Project":
+				removed["project."+d.JSONName] = true
+			case "CollectionReference":
+				removed["reference."+d.JSONName] = true
+			}
+		}
+		if !removed["project.description"] {
+			t.Errorf("%s: missing existing description was ignored", tc.version)
+		}
+		for _, key := range future {
+			if want := !tc.predates; removed[key] != want {
+				t.Errorf("%s: deprecation for %s = %t, want %t", tc.version, key, removed[key], want)
+			}
+		}
+	}
+}
+
+func TestPredatesAttribute_UnknownReleaseOrResource(t *testing.T) {
+	t.Parallel()
+
+	if predatesAttribute("2.34", "reference", "scope") {
+		t.Error("incomplete version suppressed a deprecation")
+	}
+	if predatesAttribute("2.34.3", "project", "scope") {
+		t.Error("reference.scope changed the handling of project.scope")
+	}
+}
+
 func TestPlanSync_PlansResourcesTheClientLacks(t *testing.T) {
 	t.Parallel()
 
