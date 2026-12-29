@@ -19,8 +19,8 @@ func realRoot(t *testing.T) string {
 	if err != nil {
 		t.Fatalf("resolveRoot: %v", err)
 	}
-	if _, err := os.Stat(specFile(root, terrakube.APIVersion)); err != nil {
-		t.Skipf("no vendored document for %s: %v", terrakube.APIVersion, err)
+	if _, err := os.Stat(specFile(root, terrakube.TargetAPIVersion())); err != nil {
+		t.Skipf("no vendored document for %s: %v", terrakube.TargetAPIVersion(), err)
 	}
 	return root
 }
@@ -50,8 +50,8 @@ func TestRunCheck_JSONReportHasNoFailingIssues(t *testing.T) {
 	if err := json.Unmarshal([]byte(stdout.String()), &rep); err != nil {
 		t.Fatalf("output is not JSON: %v", err)
 	}
-	if rep.Version != terrakube.APIVersion {
-		t.Errorf("Version = %q, want %q", rep.Version, terrakube.APIVersion)
+	if rep.Version != terrakube.TargetAPIVersion() {
+		t.Errorf("Version = %q, want %q", rep.Version, terrakube.TargetAPIVersion())
 	}
 	if len(rep.MissingResources) != 0 {
 		t.Errorf("MissingResources = %v", rep.MissingResources)
@@ -104,11 +104,11 @@ func TestBuildCheckReport_WebhooksPathMismatchIsKnownIssue(t *testing.T) {
 	t.Parallel()
 
 	root := realRoot(t)
-	spec, err := speccheck.LoadFile(specFile(root, terrakube.APIVersion))
+	spec, err := speccheck.LoadFile(specFile(root, terrakube.TargetAPIVersion()))
 	if err != nil {
 		t.Fatal(err)
 	}
-	rep, err := buildCheckReport(spec, terrakube.APIVersion)
+	rep, err := buildCheckReport(spec, terrakube.TargetAPIVersion())
 	if err != nil {
 		t.Fatalf("buildCheckReport: %v", err)
 	}

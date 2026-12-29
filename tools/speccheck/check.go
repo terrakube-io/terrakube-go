@@ -65,7 +65,7 @@ func (r checkReport) counts() (failing, info int) {
 
 func runCheck(args []string, stdout, stderr io.Writer) error {
 	fs := newFlagSet("check", stderr)
-	version := fs.String("version", terrakube.APIVersion, "API version of the vendored document to check against")
+	version := fs.String("version", terrakube.TargetAPIVersion(), "API version of the vendored document to check against")
 	root := fs.String("root", "", "repository root (default: found from the working directory)")
 	verbose := fs.Bool("verbose", false, "list every issue, including fields kept only in Go")
 	asJSON := fs.Bool("json", false, "print the report as JSON")

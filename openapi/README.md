@@ -1,6 +1,6 @@
 # Vendored Terrakube OpenAPI documents
 
-`v{VERSION}.json` is the OpenAPI document of Terrakube API `{VERSION}`. The library targets one version at a time: the file matching the `APIVersion` constant in `client.go`. CI checks the client against it (`speccheck check --fail-on-missing`).
+`v{VERSION}.json` is the OpenAPI document of Terrakube API `{VERSION}`. The library targets one version at a time: the file matching the `TargetAPIVersion()` function in `client.go`. CI checks the client against it (`speccheck check --fail-on-missing`).
 
 | File | Source | Fetched |
 |------|--------|---------|

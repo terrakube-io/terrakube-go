@@ -122,7 +122,7 @@ func planSync(spec *speccheck.Spec, version string) (syncPlan, error) {
 	if err != nil {
 		return syncPlan{}, err
 	}
-	plan := syncPlan{Version: version, OldVersion: terrakube.APIVersion}
+	plan := syncPlan{Version: version, OldVersion: terrakube.TargetAPIVersion()}
 
 	// 1. Correct JSON:API types from the type the service's own path returns.
 	typeOf := map[string]string{} // model name -> resource type after fixes

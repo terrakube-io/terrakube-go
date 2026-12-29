@@ -85,8 +85,15 @@ func (c *Client) doList[T any](req *http.Request) ([]*T, *pageInfo, error) {
 	return result, envelope.Meta.Page, nil
 }
 
-// APIVersion is the Terrakube OpenAPI specification version this library targets.
-const APIVersion = "2.35.0"
+// APIVersion is the original v1 API target. Its value is frozen for Go compatibility.
+//
+// Deprecated: Use TargetAPIVersion for the current OpenAPI version.
+const APIVersion = "2.34.1"
+
+const targetAPIVersion = "2.35.0"
+
+// TargetAPIVersion reports the Terrakube OpenAPI specification version targeted by this SDK.
+func TargetAPIVersion() string { return targetAPIVersion }
 
 const (
 	apiBasePath  = "/api/v1/"

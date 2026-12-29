@@ -95,7 +95,7 @@ func plannedResource(t *testing.T, typ string) genResource {
 // doctoredSpec returns the vendored document with mutate applied to its schemas.
 func doctoredSpec(t *testing.T, root string, mutate func(schemas map[string]any)) string {
 	t.Helper()
-	data, err := os.ReadFile(specFile(root, terrakube.APIVersion))
+	data, err := os.ReadFile(specFile(root, terrakube.TargetAPIVersion()))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -119,11 +119,11 @@ func TestPlanSync_RealDocumentIsInSync(t *testing.T) {
 	t.Parallel()
 
 	root := realRoot(t)
-	spec, err := speccheck.LoadFile(specFile(root, terrakube.APIVersion))
+	spec, err := speccheck.LoadFile(specFile(root, terrakube.TargetAPIVersion()))
 	if err != nil {
 		t.Fatal(err)
 	}
-	plan, err := planSync(spec, terrakube.APIVersion)
+	plan, err := planSync(spec, terrakube.TargetAPIVersion())
 	if err != nil {
 		t.Fatalf("planSync: %v", err)
 	}
@@ -148,7 +148,7 @@ func TestPlanSync_DetectsNewAndRemovedAttributes(t *testing.T) {
 	if err != nil {
 		t.Fatalf("planSync: %v", err)
 	}
-	if plan.empty() || plan.Version != "9.9.9" || plan.OldVersion != terrakube.APIVersion {
+	if plan.empty() || plan.Version != "9.9.9" || plan.OldVersion != terrakube.TargetAPIVersion() {
 		t.Errorf("plan = %+v", plan)
 	}
 	wantField := newField{Model: "Organization", GoName: "Quota", GoType: "*int32", JSONName: "quota"}
@@ -236,7 +236,7 @@ func TestApplyPlan_AppliesChangesAndIsIdempotent(t *testing.T) {
 
 	plan := syncPlan{
 		Version:    "9.9.9",
-		OldVersion: terrakube.APIVersion,
+		OldVersion: terrakube.TargetAPIVersion(),
 		Retypes:    []retype{{Model: "Tag", Old: "tag", New: "tag2"}},
 		FilterKeys: []filterKeyFix{{Service: "Workspaces", Old: "filter[workspace]", New: "filter[workspace2]"}},
 		NewFields: []newField{
@@ -260,7 +260,7 @@ func TestApplyPlan_AppliesChangesAndIsIdempotent(t *testing.T) {
 
 	files := readDir(t, dir)
 	mustContain(t, "client.go", files["client.go"],
-		`const APIVersion = "9.9.9"`,
+		`const targetAPIVersion = "9.9.9"`,
 		`c.Gadgets = &GadgetService{client: c, filterKey: "filter[gadget]"}`,
 		`c.Widgets = &WidgetService{client: c, filterKey: "filter[widget]"}`,
 		`filterKey: "filter[workspace2]"`)
@@ -304,7 +304,7 @@ func TestApplyPlan_AppliesChangesAndIsIdempotent(t *testing.T) {
 
 const miniClient = `package terrakube
 
-const APIVersion = "1.0.0"
+const targetAPIVersion = "1.0.0"
 `
 
 const miniThing = `package terrakube
@@ -422,11 +422,11 @@ func TestApplyPlan_Errors(t *testing.T) {
 			t.Errorf("err = %v", err)
 		}
 	})
-	t.Run("no APIVersion constant", func(t *testing.T) {
+	t.Run("no targetAPIVersion constant", func(t *testing.T) {
 		t.Parallel()
 		dir := t.TempDir()
 		writeFile(t, filepath.Join(dir, "client.go"), "package terrakube\n")
-		if _, err := applyPlan(dir, syncPlan{Version: "1"}); err == nil || !strings.Contains(err.Error(), "APIVersion constant not found") {
+		if _, err := applyPlan(dir, syncPlan{Version: "1"}); err == nil || !strings.Contains(err.Error(), "targetAPIVersion constant not found") {
 			t.Errorf("err = %v", err)
 		}
 	})
@@ -457,7 +457,7 @@ func TestRunSync_AppliesDocumentChangesToLibrary(t *testing.T) {
 	if strings.Contains(stdout.String(), "wrote ") || strings.Contains(readDir(t, root)["organization.go"], "Quota") {
 		t.Errorf("dry run wrote files:\n%s", stdout.String())
 	}
-	if !strings.Contains(stdout.String(), "APIVersion "+terrakube.APIVersion+" -> 9.9.9") || !strings.Contains(stdout.String(), "fields   Organization: 1 new") {
+	if !strings.Contains(stdout.String(), "APIVersion "+terrakube.TargetAPIVersion()+" -> 9.9.9") || !strings.Contains(stdout.String(), "fields   Organization: 1 new") {
 		t.Errorf("dry run output:\n%s", stdout.String())
 	}
 
@@ -468,7 +468,7 @@ func TestRunSync_AppliesDocumentChangesToLibrary(t *testing.T) {
 	mustContain(t, "stdout", stdout.String(), "attr Quota *int32 (quota)", "wrote "+filepath.Join(root, "organization.go"), "wrote "+filepath.Join(root, "client.go"), "review the changes")
 	files := readDir(t, root)
 	mustContain(t, "organization.go", files["organization.go"], `jsonapi:"attr,quota"`)
-	mustContain(t, "client.go", files["client.go"], `const APIVersion = "9.9.9"`)
+	mustContain(t, "client.go", files["client.go"], `const targetAPIVersion = "9.9.9"`)
 
 	// Running it again with the same document writes nothing new.
 	stdout.Reset()
@@ -489,14 +489,14 @@ func TestRunSync_InSyncAndErrors(t *testing.T) {
 	repo := realRoot(t)
 	root := writeRepo(t)
 	copyLibrary(t, repo, root)
-	data, err := os.ReadFile(specFile(repo, terrakube.APIVersion))
+	data, err := os.ReadFile(specFile(repo, terrakube.TargetAPIVersion()))
 	if err != nil {
 		t.Fatal(err)
 	}
-	writeFile(t, specFile(root, terrakube.APIVersion), string(data))
+	writeFile(t, specFile(root, terrakube.TargetAPIVersion()), string(data))
 
-	code, stdout, stderr := runCLI(t, "sync", "--to", terrakube.APIVersion, "--root", root)
-	if code != 0 || !strings.Contains(stdout, "client is in sync with Terrakube API "+terrakube.APIVersion) {
+	code, stdout, stderr := runCLI(t, "sync", "--to", terrakube.TargetAPIVersion(), "--root", root)
+	if code != 0 || !strings.Contains(stdout, "client is in sync with Terrakube API "+terrakube.TargetAPIVersion()) {
 		t.Errorf("exit = %d, stdout = %q, stderr = %q", code, stdout, stderr)
 	}
 	if code, _, stderr := runCLI(t, "sync"); code != 1 || !strings.Contains(stderr, "--to is required") {
