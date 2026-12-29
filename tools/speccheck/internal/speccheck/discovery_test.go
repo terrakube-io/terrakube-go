@@ -138,8 +138,8 @@ func TestDiscoverModels_RealClient(t *testing.T) {
 	if err != nil {
 		t.Fatalf("DiscoverModels: %v", err)
 	}
-	if len(models) != 42 {
-		t.Errorf("got %d services, want 42", len(models))
+	if len(models) != 49 {
+		t.Errorf("got %d services, want 49", len(models))
 	}
 	names := map[string]ModelInfo{}
 	for _, m := range models {

@@ -21,20 +21,21 @@ type Webhook struct {
 
 // WebhookEvent represents a webhook event entity.
 type WebhookEvent struct {
-	ID                string     `jsonapi:"primary,webhook_event"`
-	Branch            string     `jsonapi:"attr,branch"`
-	CreatedBy         string     `jsonapi:"attr,createdBy"`
-	CreatedDate       *time.Time `jsonapi:"attr,createdDate,rfc3339"`
-	Event             string     `jsonapi:"attr,event"`
-	Path              string     `jsonapi:"attr,path"`
-	PathType          string     `jsonapi:"attr,pathType,omitempty"`
-	Priority          int32      `jsonapi:"attr,priority"`
-	TemplateID        string     `jsonapi:"attr,templateId"`
-	PRWorkflowEnabled bool       `jsonapi:"attr,prWorkflowEnabled,omitempty"`
-	PRApplyEnabled    bool       `jsonapi:"attr,prApplyEnabled,omitempty"`
-	UpdatedBy         string     `jsonapi:"attr,updatedBy"`
-	UpdatedDate       *time.Time `jsonapi:"attr,updatedDate,rfc3339"`
-	Webhook           *Webhook   `jsonapi:"relation,webhook,omitempty"`
+	PRApplyRequirement *string    `jsonapi:"attr,prApplyRequirement,omitempty"`
+	ID                 string     `jsonapi:"primary,webhook_event"`
+	Branch             string     `jsonapi:"attr,branch"`
+	CreatedBy          string     `jsonapi:"attr,createdBy"`
+	CreatedDate        *time.Time `jsonapi:"attr,createdDate,rfc3339"`
+	Event              string     `jsonapi:"attr,event"`
+	Path               string     `jsonapi:"attr,path"`
+	PathType           string     `jsonapi:"attr,pathType,omitempty"`
+	Priority           int32      `jsonapi:"attr,priority"`
+	TemplateID         string     `jsonapi:"attr,templateId"`
+	PRWorkflowEnabled  bool       `jsonapi:"attr,prWorkflowEnabled,omitempty"`
+	PRApplyEnabled     bool       `jsonapi:"attr,prApplyEnabled,omitempty"`
+	UpdatedBy          string     `jsonapi:"attr,updatedBy"`
+	UpdatedDate        *time.Time `jsonapi:"attr,updatedDate,rfc3339"`
+	Webhook            *Webhook   `jsonapi:"relation,webhook,omitempty"`
 }
 
 // WebhookService handles communication with the webhook related methods

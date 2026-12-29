@@ -3,7 +3,7 @@
 // Terrakube is an open-source platform for managing Terraform and OpenTofu
 // infrastructure as code. It provides workspaces, modules, providers, team
 // access control, and job execution through a JSON:API interface. This library
-// targets one Terrakube API version, reported by [APIVersion].
+// targets one Terrakube API version, reported by [TargetAPIVersion].
 //
 // # Authentication
 //
@@ -157,6 +157,6 @@
 //
 // # API Version
 //
-// The [APIVersion] constant reports the Terrakube OpenAPI specification version
+// The [TargetAPIVersion] function reports the Terrakube OpenAPI specification version
 // this library targets.
 package terrakube

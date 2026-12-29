@@ -43,7 +43,7 @@ mise run check      # vet + lint + test
 
 ### Smoke test
 
-`smoke_test.go` (build tag `smoke`) runs read/write round trips against a real Terrakube server of the version in `APIVersion`. The unit tests cannot see a mismatch between the library and the server; this test can. It creates one organization and disables it at the end.
+`smoke_test.go` (build tag `smoke`) runs read/write round trips against a real Terrakube server of the version in `TargetAPIVersion()`. The unit tests cannot see a mismatch between the library and the server; this test can. It creates one organization and disables it at the end.
 
 ```bash
 TERRAKUBE_SMOKE_ENDPOINT=https://terrakube-api.localhost \

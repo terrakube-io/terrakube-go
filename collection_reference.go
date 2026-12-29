@@ -4,6 +4,8 @@ import "context"
 
 // CollectionReference represents a reference within a Terrakube collection.
 type CollectionReference struct {
+	Scope       *string     `jsonapi:"attr,scope,omitempty"`
+	Project     *Project    `jsonapi:"relation,project,omitempty"`
 	ID          string      `jsonapi:"primary,reference"`
 	Description *string     `jsonapi:"attr,description"`
 	Workspace   *Workspace  `jsonapi:"relation,workspace,omitempty"`

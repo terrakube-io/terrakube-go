@@ -18,8 +18,8 @@ import (
 
 func TestAPIVersion(t *testing.T) {
 	t.Parallel()
-	if terrakube.APIVersion == "" {
-		t.Fatal("APIVersion must not be empty")
+	if terrakube.TargetAPIVersion() == "" {
+		t.Fatal("TargetAPIVersion must not be empty")
 	}
 }
 

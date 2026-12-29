@@ -7,6 +7,7 @@ import (
 
 // NotificationTrigger represents a Terrakube notification trigger resource.
 type NotificationTrigger struct {
+	EventType     *string                    `jsonapi:"attr,eventType,omitempty"`
 	ID            string                     `jsonapi:"primary,notification_trigger"`
 	JobStatus     string                     `jsonapi:"attr,jobStatus"`
 	CreatedBy     *string                    `jsonapi:"attr,createdBy"`

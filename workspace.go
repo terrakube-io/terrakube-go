@@ -10,6 +10,30 @@ import (
 // RequireApproveToApply and RestrictApplyToConfiguredBranch are nil when the server does not
 // return them (older Terrakube versions); a nil value is left out of requests, never sent as null.
 type Workspace struct {
+	InheritExecutionMode            *bool                        `jsonapi:"attr,inheritExecutionMode,omitempty"`
+	InheritAgent                    *bool                        `jsonapi:"attr,inheritAgent,omitempty"`
+	ProjectRemoteState              *bool                        `jsonapi:"attr,projectRemoteState,omitempty"`
+	EffectiveExecutionMode          *string                      `jsonapi:"attr,effectiveExecutionMode,omitempty"`
+	EffectiveAgentID                *string                      `jsonapi:"attr,effectiveAgentId,omitempty"`
+	DriftStatus                     *string                      `jsonapi:"attr,driftStatus,omitempty"`
+	DriftFirstSeen                  *time.Time                   `jsonapi:"attr,driftFirstSeen,rfc3339,omitempty"`
+	DriftLastChecked                *time.Time                   `jsonapi:"attr,driftLastChecked,rfc3339,omitempty"`
+	DriftJobID                      *int                         `jsonapi:"attr,driftJobId,omitempty"`
+	DriftDetectionEnabled           *bool                        `jsonapi:"attr,driftDetectionEnabled,omitempty"`
+	DriftScheduleMode               *string                      `jsonapi:"attr,driftScheduleMode,omitempty"`
+	DriftCron                       *string                      `jsonapi:"attr,driftCron,omitempty"`
+	DriftTimezone                   *string                      `jsonapi:"attr,driftTimezone,omitempty"`
+	DriftAutoRemediate              *bool                        `jsonapi:"attr,driftAutoRemediate,omitempty"`
+	DriftConsecutiveFailures        *int                         `jsonapi:"attr,driftConsecutiveFailures,omitempty"`
+	DriftAutoPaused                 *bool                        `jsonapi:"attr,driftAutoPaused,omitempty"`
+	DriftAdd                        *int                         `jsonapi:"attr,driftAdd,omitempty"`
+	DriftChange                     *int                         `jsonapi:"attr,driftChange,omitempty"`
+	DriftDestroy                    *int                         `jsonapi:"attr,driftDestroy,omitempty"`
+	PolicyHardViolations            *int                         `jsonapi:"attr,policyHardViolations,omitempty"`
+	PolicySoftViolations            *int                         `jsonapi:"attr,policySoftViolations,omitempty"`
+	CurrentMonthlyCost              *float64                     `jsonapi:"attr,currentMonthlyCost,omitempty"`
+	CostCurrency                    *string                      `jsonapi:"attr,costCurrency,omitempty"`
+	CostUpdatedAt                   *time.Time                   `jsonapi:"attr,costUpdatedAt,rfc3339,omitempty"`
 	ID                              string                       `jsonapi:"primary,workspace"`
 	Name                            string                       `jsonapi:"attr,name"`
 	Description                     *string                      `jsonapi:"attr,description"`
@@ -93,7 +117,7 @@ func (s *WorkspaceService) Create(ctx context.Context, orgID string, ws *Workspa
 	}
 
 	path := s.client.apiPath("organization", orgID, "workspace")
-	return s.create(ctx, path, ws)
+	return s.create(ctx, path, ws.writable())
 }
 
 // CreateFields creates a new workspace within an organization, sending only the attributes and
@@ -121,7 +145,7 @@ func (s *WorkspaceService) Update(ctx context.Context, orgID string, ws *Workspa
 	}
 
 	path := s.client.apiPath("organization", orgID, "workspace", ws.ID)
-	return s.update(ctx, path, ws)
+	return s.update(ctx, path, ws.writable())
 }
 
 // UpdateFields modifies only the attributes and relationships set in p on the workspace
@@ -168,4 +192,25 @@ func (s *WorkspaceService) GetByID(ctx context.Context, id string) (*Workspace, 
 func (s *WorkspaceService) ListTopLevel(ctx context.Context, opts *ListOptions) ([]*Workspace, error) {
 	path := s.client.apiPath("workspace")
 	return s.list(ctx, path, opts)
+}
+
+// writable returns a copy without server-managed fields that Elide rejects on writes.
+func (m Workspace) writable() *Workspace {
+	m.EffectiveAgentID = nil
+	m.EffectiveExecutionMode = nil
+	m.DriftStatus = nil
+	m.DriftFirstSeen = nil
+	m.DriftLastChecked = nil
+	m.DriftJobID = nil
+	m.DriftConsecutiveFailures = nil
+	m.DriftAutoPaused = nil
+	m.DriftAdd = nil
+	m.DriftChange = nil
+	m.DriftDestroy = nil
+	m.PolicyHardViolations = nil
+	m.PolicySoftViolations = nil
+	m.CurrentMonthlyCost = nil
+	m.CostCurrency = nil
+	m.CostUpdatedAt = nil
+	return &m
 }

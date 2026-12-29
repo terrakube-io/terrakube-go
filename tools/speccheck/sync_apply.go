@@ -379,14 +379,14 @@ func mapsKeys[A, B any](a map[string]A, b map[string]B) func(func(string) bool) 
 	}
 }
 
-var apiVersionLine = regexp.MustCompile(`(const APIVersion = )"[^"]*"`)
+var apiVersionLine = regexp.MustCompile(`(const targetAPIVersion = )"[^"]*"`)
 
 func applyClientChanges(f *sourceFile, p syncPlan) error {
 	src := string(f.src)
 	if loc := apiVersionLine.FindStringSubmatchIndex(src); loc != nil {
-		f.edits = append(f.edits, edit{start: loc[0], end: loc[1], text: fmt.Sprintf("const APIVersion = %q", p.Version)})
+		f.edits = append(f.edits, edit{start: loc[0], end: loc[1], text: fmt.Sprintf("const targetAPIVersion = %q", p.Version)})
 	} else {
-		return errors.New("client.go: APIVersion constant not found")
+		return errors.New("client.go: targetAPIVersion constant not found")
 	}
 
 	for _, fk := range p.FilterKeys {
