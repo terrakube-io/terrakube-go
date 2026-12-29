@@ -1,6 +1,9 @@
 package terrakube
 
-import "context"
+import (
+	"context"
+	"time"
+)
 
 // Provider represents a Terrakube provider resource within an organization.
 type Provider struct {
@@ -10,6 +13,10 @@ type Provider struct {
 	Description       *string            `jsonapi:"attr,description"`
 	Imported          bool               `jsonapi:"attr,imported"`
 	RegistryNamespace *string            `jsonapi:"attr,registryNamespace,omitempty"`
+	CreatedBy         *string            `jsonapi:"attr,createdBy"`
+	CreatedDate       *time.Time         `jsonapi:"attr,createdDate,rfc3339"`
+	UpdatedBy         *string            `jsonapi:"attr,updatedBy"`
+	UpdatedDate       *time.Time         `jsonapi:"attr,updatedDate,rfc3339"`
 	Organization      *Organization      `jsonapi:"relation,organization,omitempty"`
 	Versions          []*ProviderVersion `jsonapi:"relation,version,omitempty"`
 }

@@ -135,6 +135,13 @@ The server lets only an interactive user create tokens: `PATs.Create` answers 40
 | Step | `Steps` | Job |
 | Address | `Addresses` | Job |
 | Project | `Projects` | Organization |
+| Project Tag | `ProjectTags` | Project |
+| Project Summary | `ProjectSummaries` | Organization |
+| Announcement | `Announcements` | Organization |
+| Provider Signing Key | `ProviderSigningKeys` | Organization |
+| Provider Publish Event | `ProviderPublishEvents` | Organization |
+| Provider Documentation | `ProviderDocumentations` | Provider version |
+| Provider Documentation Page | `ProviderDocumentationPages` | Provider documentation |
 | Project Access | `ProjectAccess` | Project |
 | Federated | `Federated` | Top-level |
 | Federated Claim | `FederatedClaims` | Federated |
@@ -162,7 +169,7 @@ The server lets only an interactive user create tokens: `PATs.Create` answers 40
 The `APIVersion` constant tracks which Terrakube OpenAPI specification version this library targets.
 
 ```go
-fmt.Println(terrakube.APIVersion) // "2.34.1"
+fmt.Println(terrakube.APIVersion) // "2.35.0" (prerelease)
 ```
 
 To check compatibility with the additional 2.34.3 snapshot, run `go -C tools/speccheck run . check --version 2.34.3 --fail-on-missing`.

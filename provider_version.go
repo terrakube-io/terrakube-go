@@ -1,6 +1,9 @@
 package terrakube
 
-import "context"
+import (
+	"context"
+	"time"
+)
 
 // ProviderVersion represents a Terrakube provider version resource.
 type ProviderVersion struct {
@@ -12,6 +15,10 @@ type ProviderVersion struct {
 	Protocols          *string                `jsonapi:"attr,protocols"`
 	DeprecationMessage *string                `jsonapi:"attr,deprecationMessage"`
 	Status             *string                `jsonapi:"attr,status"`
+	CreatedBy          *string                `jsonapi:"attr,createdBy"`
+	CreatedDate        *time.Time             `jsonapi:"attr,createdDate,rfc3339"`
+	UpdatedBy          *string                `jsonapi:"attr,updatedBy"`
+	UpdatedDate        *time.Time             `jsonapi:"attr,updatedDate,rfc3339"`
 	Provider           *Provider              `jsonapi:"relation,provider,omitempty"`
 	Implementations    []*Implementation      `jsonapi:"relation,implementation,omitempty"`
 }
@@ -134,11 +141,4 @@ func (s *ProviderVersionService) Delete(ctx context.Context, orgID, providerID, 
 
 	path := s.client.apiPath("organization", orgID, "provider", providerID, "version", id)
 	return s.del(ctx, path)
-}
-
-// ProviderDocumentation describes the documentation published with a version.
-type ProviderDocumentation struct {
-	ID         string `jsonapi:"primary,provider_documentation"`
-	PageCount  *int   `jsonapi:"attr,pageCount,omitempty"`
-	TotalBytes *int64 `jsonapi:"attr,totalBytes,omitempty"`
 }

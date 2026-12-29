@@ -32,6 +32,10 @@ type Organization struct {
 	NotificationConfigurations []*NotificationConfiguration `jsonapi:"relation,notificationConfiguration,omitempty"`
 	PolicyExemption            []*PolicyExemption           `jsonapi:"relation,policyExemption,omitempty"`
 	PolicySet                  []*PolicySet                 `jsonapi:"relation,policySet,omitempty"`
+	Announcement               []*Announcement              `jsonapi:"relation,announcement,omitempty"`
+	ProjectSummary             []*ProjectSummary            `jsonapi:"relation,projectSummary,omitempty"`
+	ProviderPublishEvent       []*ProviderPublishEvent      `jsonapi:"relation,providerPublishEvent,omitempty"`
+	ProviderSigningKey         []*ProviderSigningKey        `jsonapi:"relation,providerSigningKey,omitempty"`
 }
 
 // OrganizationService handles communication with the organization related

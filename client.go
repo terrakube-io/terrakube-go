@@ -86,7 +86,7 @@ func (c *Client) doList[T any](req *http.Request) ([]*T, *pageInfo, error) {
 }
 
 // APIVersion is the Terrakube OpenAPI specification version this library targets.
-const APIVersion = "2.34.1"
+const APIVersion = "2.35.0"
 
 const (
 	apiBasePath  = "/api/v1/"
@@ -178,6 +178,10 @@ type Client struct {
 	StepLogs                   *StepLogService
 	PATs                       *PATService
 	Access                     *AccessService
+	ProjectSummaries           *ProjectSummaryService
+	ProviderDocumentations     *ProviderDocumentationService
+	ProviderDocumentationPages *ProviderDocumentationPageService
+	ProviderPublishEvents      *ProviderPublishEventService
 }
 
 // Option configures a Client.
@@ -346,6 +350,10 @@ func NewClient(opts ...Option) (*Client, error) {
 	c.StepLogs = &StepLogService{client: c}
 	c.PATs = &PATService{client: c}
 	c.Access = &AccessService{client: c}
+	c.ProjectSummaries = &ProjectSummaryService{client: c, filterKey: "filter[project_summary]"}
+	c.ProviderDocumentations = &ProviderDocumentationService{client: c, filterKey: "filter[provider_documentation]"}
+	c.ProviderDocumentationPages = &ProviderDocumentationPageService{client: c, filterKey: "filter[provider_documentation_page]"}
+	c.ProviderPublishEvents = &ProviderPublishEventService{client: c, filterKey: "filter[provider_publish_event]"}
 
 	return c, nil
 }

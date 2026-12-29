@@ -622,6 +622,10 @@ func TestNewClient_FilterKeys(t *testing.T) {
 		"PolicySets":                 "filter[policy_set]",
 		"PolicySetParameters":        "filter[policy_set_parameter]",
 		"RunTriggers":                "filter[runTrigger]",
+		"ProjectSummaries":           "filter[project_summary]",
+		"ProviderDocumentations":     "filter[provider_documentation]",
+		"ProviderDocumentationPages": "filter[provider_documentation_page]",
+		"ProviderPublishEvents":      "filter[provider_publish_event]",
 	}
 
 	// Services that don't embed crudService (non-JSON:API).

@@ -457,7 +457,7 @@ func TestRunSync_AppliesDocumentChangesToLibrary(t *testing.T) {
 	if strings.Contains(stdout.String(), "wrote ") || strings.Contains(readDir(t, root)["organization.go"], "Quota") {
 		t.Errorf("dry run wrote files:\n%s", stdout.String())
 	}
-	if !strings.Contains(stdout.String(), "APIVersion 2.34.1 -> 9.9.9") || !strings.Contains(stdout.String(), "fields   Organization: 1 new") {
+	if !strings.Contains(stdout.String(), "APIVersion "+terrakube.APIVersion+" -> 9.9.9") || !strings.Contains(stdout.String(), "fields   Organization: 1 new") {
 		t.Errorf("dry run output:\n%s", stdout.String())
 	}
 

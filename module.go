@@ -7,9 +7,9 @@ import (
 
 // Module represents a Terrakube module resource.
 type Module struct {
-	NextRefresh       *string          `jsonapi:"attr,nextRefresh,omitempty"`
-	LastRefresh       *string          `jsonapi:"attr,lastRefresh,omitempty"`
-	LastTagDetectedAt *string          `jsonapi:"attr,lastTagDetectedAt,omitempty"`
+	NextRefresh       *time.Time       `jsonapi:"attr,nextRefresh,rfc3339,omitempty"`
+	LastRefresh       *time.Time       `jsonapi:"attr,lastRefresh,rfc3339,omitempty"`
+	LastTagDetectedAt *time.Time       `jsonapi:"attr,lastTagDetectedAt,rfc3339,omitempty"`
 	LastRefreshError  *string          `jsonapi:"attr,lastRefreshError,omitempty"`
 	ID                string           `jsonapi:"primary,module"`
 	Name              string           `jsonapi:"attr,name"`

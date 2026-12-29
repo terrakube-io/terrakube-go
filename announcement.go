@@ -2,6 +2,7 @@ package terrakube
 
 import (
 	"context"
+	"time"
 )
 
 // Announcement represents an organization announcement.
@@ -12,11 +13,15 @@ type Announcement struct {
 	Severity       *string       `jsonapi:"attr,severity,omitempty"`
 	Scope          *string       `jsonapi:"attr,scope,omitempty"`
 	ScheduleType   *string       `jsonapi:"attr,scheduleType,omitempty"`
-	StartsAt       *string       `jsonapi:"attr,startsAt,omitempty"`
-	EndsAt         *string       `jsonapi:"attr,endsAt,omitempty"`
+	StartsAt       *time.Time    `jsonapi:"attr,startsAt,rfc3339,omitempty"`
+	EndsAt         *time.Time    `jsonapi:"attr,endsAt,rfc3339,omitempty"`
 	Active         *bool         `jsonapi:"attr,active,omitempty"`
 	Dismissible    *bool         `jsonapi:"attr,dismissible,omitempty"`
 	DisplayOnLogin *bool         `jsonapi:"attr,displayOnLogin,omitempty"`
+	CreatedBy      *string       `jsonapi:"attr,createdBy"`
+	CreatedDate    *time.Time    `jsonapi:"attr,createdDate,rfc3339"`
+	UpdatedBy      *string       `jsonapi:"attr,updatedBy"`
+	UpdatedDate    *time.Time    `jsonapi:"attr,updatedDate,rfc3339"`
 	Organization   *Organization `jsonapi:"relation,organization,omitempty"`
 }
 

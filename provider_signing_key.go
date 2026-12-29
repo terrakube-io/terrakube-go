@@ -2,6 +2,7 @@ package terrakube
 
 import (
 	"context"
+	"time"
 )
 
 // ProviderSigningKey represents an organization provider signing key.
@@ -12,8 +13,12 @@ type ProviderSigningKey struct {
 	Fingerprint  *string       `jsonapi:"attr,fingerprint,omitempty"`
 	Algorithm    *string       `jsonapi:"attr,algorithm,omitempty"`
 	Identity     *string       `jsonapi:"attr,identity,omitempty"`
-	ExpiresDate  *string       `jsonapi:"attr,expiresDate,omitempty"`
+	ExpiresDate  *time.Time    `jsonapi:"attr,expiresDate,rfc3339,omitempty"`
 	Description  *string       `jsonapi:"attr,description,omitempty"`
+	CreatedBy    *string       `jsonapi:"attr,createdBy"`
+	CreatedDate  *time.Time    `jsonapi:"attr,createdDate,rfc3339"`
+	UpdatedBy    *string       `jsonapi:"attr,updatedBy"`
+	UpdatedDate  *time.Time    `jsonapi:"attr,updatedDate,rfc3339"`
 	Organization *Organization `jsonapi:"relation,organization,omitempty"`
 }
 

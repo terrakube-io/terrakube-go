@@ -169,3 +169,11 @@ func TestDateLikeStringAttribute(t *testing.T) {
 		t.Errorf("OpenAPIToGo(name) = %q, want *string", got)
 	}
 }
+
+func TestElideRefreshAndDriftTimes(t *testing.T) {
+	for _, field := range []string{"driftFirstSeen", "driftLastChecked", "nextRefresh", "lastRefresh"} {
+		if !IsDateLike(field) {
+			t.Errorf("%s should be a timestamp", field)
+		}
+	}
+}

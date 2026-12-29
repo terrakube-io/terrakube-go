@@ -23,6 +23,7 @@ type Project struct {
 	UpdatedDate             *time.Time       `jsonapi:"attr,updatedDate,rfc3339"`
 	Organization            *Organization    `jsonapi:"relation,organization,omitempty"`
 	ProjectAccess           []*ProjectAccess `jsonapi:"relation,projectAccess,omitempty"`
+	ProjectTag              []*ProjectTag    `jsonapi:"relation,projectTag,omitempty"`
 }
 
 // ProjectService handles communication with the project-related endpoints of the Terrakube API.

@@ -16,8 +16,8 @@ type Workspace struct {
 	EffectiveExecutionMode          *string                      `jsonapi:"attr,effectiveExecutionMode,omitempty"`
 	EffectiveAgentID                *string                      `jsonapi:"attr,effectiveAgentId,omitempty"`
 	DriftStatus                     *string                      `jsonapi:"attr,driftStatus,omitempty"`
-	DriftFirstSeen                  *string                      `jsonapi:"attr,driftFirstSeen,omitempty"`
-	DriftLastChecked                *string                      `jsonapi:"attr,driftLastChecked,omitempty"`
+	DriftFirstSeen                  *time.Time                   `jsonapi:"attr,driftFirstSeen,rfc3339,omitempty"`
+	DriftLastChecked                *time.Time                   `jsonapi:"attr,driftLastChecked,rfc3339,omitempty"`
 	DriftJobID                      *int                         `jsonapi:"attr,driftJobId,omitempty"`
 	DriftDetectionEnabled           *bool                        `jsonapi:"attr,driftDetectionEnabled,omitempty"`
 	DriftScheduleMode               *string                      `jsonapi:"attr,driftScheduleMode,omitempty"`
@@ -33,7 +33,7 @@ type Workspace struct {
 	PolicySoftViolations            *int                         `jsonapi:"attr,policySoftViolations,omitempty"`
 	CurrentMonthlyCost              *float64                     `jsonapi:"attr,currentMonthlyCost,omitempty"`
 	CostCurrency                    *string                      `jsonapi:"attr,costCurrency,omitempty"`
-	CostUpdatedAt                   *string                      `jsonapi:"attr,costUpdatedAt,omitempty"`
+	CostUpdatedAt                   *time.Time                   `jsonapi:"attr,costUpdatedAt,rfc3339,omitempty"`
 	ID                              string                       `jsonapi:"primary,workspace"`
 	Name                            string                       `jsonapi:"attr,name"`
 	Description                     *string                      `jsonapi:"attr,description"`

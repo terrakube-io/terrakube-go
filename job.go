@@ -49,6 +49,13 @@ type Job struct {
 	VariableNames                  []string            `jsonapi:"attr,variableNames,omitempty"`
 	Variables                      map[string]any      `jsonapi:"attr,variables"`
 	VariablesAsArguments           bool                `jsonapi:"attr,variablesAsArguments,omitempty"`
+	ApplyDurationMs                *int64              `jsonapi:"attr,applyDurationMs"`
+	DriftResult                    *string             `jsonapi:"attr,driftResult"`
+	PlanAdd                        *int32              `jsonapi:"attr,planAdd"`
+	PlanChange                     *int32              `jsonapi:"attr,planChange"`
+	PlanDestroy                    *int32              `jsonapi:"attr,planDestroy"`
+	PlanDurationMs                 *int64              `jsonapi:"attr,planDurationMs"`
+	QueuedAt                       *time.Time          `jsonapi:"attr,queuedAt,rfc3339"`
 	Organization                   *Organization       `jsonapi:"relation,organization,omitempty"`
 	Workspace                      *Workspace          `jsonapi:"relation,workspace,omitempty"`
 	Steps                          []*Step             `jsonapi:"relation,step,omitempty"`

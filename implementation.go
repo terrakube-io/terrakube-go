@@ -1,6 +1,9 @@
 package terrakube
 
-import "context"
+import (
+	"context"
+	"time"
+)
 
 // Implementation represents a Terrakube provider version implementation resource.
 type Implementation struct {
@@ -18,6 +21,10 @@ type Implementation struct {
 	TrustSignature      *string          `jsonapi:"attr,trustSignature"`
 	Source              *string          `jsonapi:"attr,source"`
 	SourceURL           *string          `jsonapi:"attr,sourceUrl"`
+	CreatedBy           *string          `jsonapi:"attr,createdBy"`
+	CreatedDate         *time.Time       `jsonapi:"attr,createdDate,rfc3339"`
+	UpdatedBy           *string          `jsonapi:"attr,updatedBy"`
+	UpdatedDate         *time.Time       `jsonapi:"attr,updatedDate,rfc3339"`
 	Version             *ProviderVersion `jsonapi:"relation,version,omitempty"`
 }
 

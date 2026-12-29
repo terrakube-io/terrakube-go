@@ -56,8 +56,8 @@ func TestRunCheck_JSONReportHasNoFailingIssues(t *testing.T) {
 	if len(rep.MissingResources) != 0 {
 		t.Errorf("MissingResources = %v", rep.MissingResources)
 	}
-	if len(rep.Models) != 42 {
-		t.Errorf("got %d models, want 42", len(rep.Models))
+	if len(rep.Models) != 49 {
+		t.Errorf("got %d models, want 49", len(rep.Models))
 	}
 	for _, m := range rep.Models {
 		for _, i := range m.Issues {
