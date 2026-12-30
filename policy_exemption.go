@@ -28,9 +28,10 @@ type PolicyExemption struct {
 
 // PolicyExemptionService handles communication with the policy exemption related
 // methods of the Terrakube API. Setting a resource address requires read
-// access. A new or changed restriction is saved expired and verified before
-// the requested expiry is applied. A failed verification can leave an existing
-// exemption expired. Re-read it before retrying.
+// access and whole-second precision for any supplied expiry. A new or changed
+// restriction is saved expired and verified before the requested expiry is
+// applied. A failed verification can leave an existing exemption expired.
+// Re-read it before retrying.
 type PolicyExemptionService struct {
 	crudService[PolicyExemption]
 }

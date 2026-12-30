@@ -73,6 +73,8 @@ Typed writes omit refresh metadata and share links even when a module is include
 
 On Terrakube 2.35, sign in as a module manager in the publishing organization to read grants with `ModuleShares.List` and `ModuleShares.Get`. A grant lets the named organization install stable releases, including deprecated versions. Previews stay private.
 
+When listing versions, use `ListOptions{Include: "module"}` to read module attributes or `ListOptions{Include: "module.share"}` to include grant IDs as well. With `"module"` alone, `Shares` stays empty even when grants exist. Use `ModuleShares.List` to check grants directly.
+
 Pin a preview to its exact version. To change its availability, use `ModuleVersions.UpdateFields` with `status` and, if needed, `deprecationMessage`.
 
 ### Policy exemption addresses
@@ -80,6 +82,8 @@ Pin a preview to its exact version. To change its availability, use `ModuleVersi
 Set `ResourceAddress` to an exact instance such as `module.edge["eu"].aws_instance.web[1]` once the API and all executors support resource-scoped exemptions. A nil address is omitted. To remove a restriction deliberately, use `UpdateFields` with `"resourceAddress": nil`. A sparse update keeps the existing expiry if you omit `expiresAt`. A null expiry, including a nil `ExpiresAt` in a full update, removes the time limit.
 
 Setting an address requires read access. The client checks support before writing. It saves a new or changed restriction expired, reads back the address, then applies and verifies the intended expiry. This keeps a server that ignores the address from activating a rule-wide exemption. A failed check can leave an existing exemption expired. Read it again and review both fields before retrying.
+
+When setting an address, use whole seconds for the expiry. The API returns whole seconds even when it accepts a fraction. The client rejects non-zero fractions before sending a request. Both `2032-01-01T00:00:00.000Z` and `2032-01-01T01:00:00+01:00` are valid.
 
 ### Listing
 

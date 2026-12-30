@@ -8,11 +8,16 @@ import (
 	"maps"
 	"net/http"
 	"net/url"
+	"regexp"
 	"strings"
 	"time"
 	"unicode"
 	"unicode/utf16"
 )
+
+// Parsing a timestamp as time.Time truncates fractions beyond nine digits.
+// Check the supplied digits before discarding any precision.
+var nonZeroExpiryFraction = regexp.MustCompile(`[.,]0*[1-9]`)
 
 // A successful POST on a server which ignores resourceAddress must never
 // activate a rule-wide exemption. Keep the first write expired until a
@@ -50,6 +55,25 @@ func (s *PolicyExemptionService) saveExemption(ctx context.Context, path, id str
 		return nil, &ValidationError{Field: "resourceAddress", Message: "must be a non-empty exact address of up to 512 characters without control characters or surrounding whitespace"}
 	}
 
+	// Elide returns expiresAt at whole-second precision. Check the requested
+	// expiry before staging anything, including when the address is unchanged.
+	var expiry *time.Time
+	var fractional bool
+	value, supplied := p.Attributes["expiresAt"]
+	if entity != nil {
+		expiry = entity.ExpiresAt
+		fractional = expiry != nil && expiry.Nanosecond() != 0
+	} else if supplied {
+		b, err := json.Marshal(value)
+		if err != nil || json.Unmarshal(b, &expiry) != nil {
+			return nil, &ValidationError{Field: "expiresAt", Message: "must be an RFC3339 timestamp or null"}
+		}
+		fractional = nonZeroExpiryFraction.Match(b)
+	}
+	if fractional {
+		return nil, &ValidationError{Field: "expiresAt", Message: "use whole seconds when setting a resource address"}
+	}
+
 	before, err := s.checkAddressSupport(ctx, path, id)
 	if err != nil {
 		return nil, err
@@ -58,21 +82,15 @@ func (s *PolicyExemptionService) saveExemption(ctx context.Context, path, id str
 		return write()
 	}
 
-	// Only a sparse PATCH with no expiresAt inherits a previous expiry.
-	// A new or explicitly unbounded exemption has a null expiry.
-	expiry := before.ExpiresAt
 	expired := time.Unix(0, 0).UTC()
 	if entity != nil {
-		expiry = entity.ExpiresAt
 		staged := *entity
 		staged.ExpiresAt = &expired
 		entity = &staged
 	} else {
-		if v, set := p.Attributes["expiresAt"]; set {
-			b, err := json.Marshal(v)
-			if err != nil || json.Unmarshal(b, &expiry) != nil {
-				return nil, &ValidationError{Field: "expiresAt", Message: "must be an RFC3339 timestamp or null"}
-			}
+		// An omitted sparse expiry inherits the previous value. Null clears it.
+		if !supplied {
+			expiry = before.ExpiresAt
 		}
 		p.Attributes = maps.Clone(p.Attributes)
 		p.Attributes["resourceAddress"] = address
@@ -121,9 +139,8 @@ func (s *PolicyExemptionService) saveExemption(ctx context.Context, path, id str
 	return activated, nil
 }
 
-// Elide stores expiresAt as a java.util.Date with millisecond precision.
 func sameExpiry(got, want *time.Time) bool {
-	return (got == nil && want == nil) || (got != nil && want != nil && got.UnixMilli() == want.UnixMilli())
+	return (got == nil && want == nil) || (got != nil && want != nil && got.Equal(*want))
 }
 
 // The generic PATCH reads back a 204 and can return the sent fields on 404.
