@@ -19,7 +19,7 @@ const exemptionAddress = "module.edge[\"eu-west\"].aws_instance.web[1]"
 func TestPolicyExemptionAddress(t *testing.T) {
 	t.Parallel()
 	for _, test := range []string{
-		"create", "sparse create", "update", "sparse update", "null expiry",
+		"create", "sparse create", "update", "sparse update", "null expiry", "zero fraction", "offset",
 		"ignore", "ignore update", "denied", "unsupported", "unreadable",
 		"lost address", "lost expiry", "failed activation", "bad expiry",
 	} {
@@ -110,6 +110,9 @@ func TestPolicyExemptionAddress(t *testing.T) {
 						want = nil
 						stored.ExpiresAt = nil
 					}
+					if test == "offset" {
+						want = "2032-07-04T14:00:00+02:00"
+					}
 					if v, ok := a["expiresAt"]; !ok || v != want {
 						t.Errorf("activation = %v, want expiry %v", a, want)
 					}
@@ -140,6 +143,14 @@ func TestPolicyExemptionAddress(t *testing.T) {
 				result, err = service.Update(t.Context(), "o", in)
 			case "sparse update", "ignore update", "lost address", "lost expiry", "failed activation":
 				result, err = service.UpdateFieldsByID(t.Context(), "e", patch)
+			case "zero fraction", "offset":
+				value := "2032-07-04T12:00:00.000Z"
+				if test == "offset" {
+					value = "2032-07-04T14:00:00.000+02:00"
+				}
+				result, err = service.UpdateFieldsByID(t.Context(), "e", terrakube.Patch{Attributes: map[string]any{
+					"resourceAddress": exemptionAddress, "expiresAt": value,
+				}})
 			case "bad expiry":
 				result, err = service.UpdateFieldsByID(t.Context(), "e", terrakube.Patch{Attributes: map[string]any{
 					"resourceAddress": exemptionAddress, "expiresAt": "yesterday",
@@ -216,4 +227,35 @@ func TestPolicyExemptionAddressOmittedAndCleared(t *testing.T) {
 			t.Errorf("got %v, want address validation error", err)
 		}
 	}
+}
+
+func TestPolicyExemptionAddressRejectsFractionalExpiry(t *testing.T) {
+	t.Parallel()
+	srv := testutil.NewServer(t)
+	srv.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		t.Errorf("unexpected %s before expiry validation", r.Method)
+		w.WriteHeader(http.StatusBadRequest)
+	})
+	service := newTestClient(t, srv).PolicyExemptions
+	ctx := t.Context()
+	expiry := time.Date(2032, 7, 4, 12, 0, 0, 123000000, time.UTC)
+	entity := &terrakube.PolicyExemption{ResourceAddress: new(exemptionAddress), ExpiresAt: &expiry}
+	patch := terrakube.Patch{Attributes: map[string]any{
+		"resourceAddress": exemptionAddress, "expiresAt": "2032-07-04T14:00:00.000000001+02:00",
+	}}
+	check := func(_ *terrakube.PolicyExemption, err error) {
+		t.Helper()
+		var invalid *terrakube.ValidationError
+		if !errors.As(err, &invalid) || invalid.Field != "expiresAt" {
+			t.Errorf("expected expiry validation error, got %v", err)
+		}
+	}
+	check(service.Create(ctx, "o", entity))
+	entity.ID = "e"
+	check(service.Update(ctx, "o", entity))
+	check(service.CreateFields(ctx, "o", patch))
+	check(service.UpdateFields(ctx, "o", "e", patch))
+	check(service.UpdateFieldsByID(ctx, "e", patch))
+	patch.Attributes["expiresAt"] = "2032-07-04T12:00:00.0000000001Z"
+	check(service.UpdateFieldsByID(ctx, "e", patch))
 }

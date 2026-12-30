@@ -73,6 +73,8 @@ Set `ResourceAddress` to an exact instance such as `module.edge["eu"].aws_instan
 
 Setting an address requires read access. The client checks support before writing. It saves a new or changed restriction expired, reads back the address, then applies and verifies the intended expiry. This keeps a server that ignores the address from activating a rule-wide exemption. A failed check can leave an existing exemption expired. Read it again and review both fields before retrying.
 
+When setting an address, use whole seconds for the expiry. The API returns whole seconds even when it accepts a fraction. The client rejects non-zero fractions before sending a request. Both `2032-01-01T00:00:00.000Z` and `2032-01-01T01:00:00+01:00` are valid.
+
 ### Listing
 
 `List` with no page options lists the collection and never follows links found in responses. Workspaces, workspace tags, actions, federated, agents, organization variables, and workspace access are fetched page by page until the server reports no more, ordered by id. Every other resource type, and any type for which the server refuses paging, is fetched in one request, so the result stops at any limit the server applies to it.
