@@ -8,6 +8,7 @@ Releases up to v0.5.0 are described in the [GitHub release notes](https://github
 
 ### Added
 
+- `PolicyExemption.ResourceAddress` restricts a policy waiver to one Terraform resource address. New restrictions require a supporting API with read access. Omitted addresses leave existing exemptions unchanged.
 - Read project execution defaults, owner and landing tab with `Projects.Get` and default tags with `ProjectTags.List` on Terrakube 2.35.
 - Attach a collection to a project or the whole organization on Terrakube 2.35 with `CollectionReference.Scope` and `CollectionReference.Project`. Leave `Scope` unset for workspace attachments that must also work on older servers.
 - `RunTriggers.ListTopLevel` lists run triggers on the top-level `/runTrigger` path, for callers that know the source and destination workspace IDs but not the organization, or cannot read the destination workspace. Filter on the relationships, for example `sourceWorkspace.id=="a";destinationWorkspace.id=="b"`. The interface is `RunTriggerTopLevelLister`.

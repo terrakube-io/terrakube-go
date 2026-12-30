@@ -6,11 +6,15 @@ import (
 )
 
 // PolicyExemption represents a Terrakube policy exemption resource.
+// ResourceAddress restricts the exemption to one exact Terraform address.
+// A nil pointer leaves the attribute out on writes. To explicitly widen an
+// exemption, use UpdateFields with a null resourceAddress on a supporting API.
 type PolicyExemption struct {
 	ID              string        `jsonapi:"primary,policy_exemption"`
 	ExpiresAt       *time.Time    `jsonapi:"attr,expiresAt,rfc3339"`
 	Justification   *string       `jsonapi:"attr,justification"`
 	RuleID          *string       `jsonapi:"attr,ruleId"`
+	ResourceAddress *string       `jsonapi:"attr,resourceAddress,omitempty"`
 	TicketReference *string       `jsonapi:"attr,ticketReference"`
 	CreatedBy       *string       `jsonapi:"attr,createdBy"`
 	CreatedDate     *time.Time    `jsonapi:"attr,createdDate,rfc3339"`
@@ -23,7 +27,10 @@ type PolicyExemption struct {
 }
 
 // PolicyExemptionService handles communication with the policy exemption related
-// methods of the Terrakube API.
+// methods of the Terrakube API. Setting a resource address requires read
+// access. A new or changed restriction is saved expired and verified before
+// the requested expiry is applied. A failed verification can leave an existing
+// exemption expired. Re-read it before retrying.
 type PolicyExemptionService struct {
 	crudService[PolicyExemption]
 }
@@ -61,7 +68,7 @@ func (s *PolicyExemptionService) Create(ctx context.Context, orgID string, entit
 	}
 
 	path := s.client.apiPath("organization", orgID, "policyExemption")
-	return s.create(ctx, path, entity)
+	return s.saveExemption(ctx, path, "", entity, Patch{})
 }
 
 // CreateFields creates a new policy exemption, sending only the attributes and
@@ -73,13 +80,13 @@ func (s *PolicyExemptionService) CreateFields(ctx context.Context, orgID string,
 	}
 
 	path := s.client.apiPath("organization", orgID, "policyExemption")
-	return s.createFields(ctx, path, p)
+	return s.saveExemption(ctx, path, "", nil, p)
 }
 
 // Update modifies an existing policy exemption. The policy exemption's ID field must be set.
 // It returns a *ValidationError if orgID or the ID is empty and a *APIError on server errors.
-// Update sends every attribute of the struct, so start from the result of Get:
-// a field left at its zero value overwrites the value on the server.
+// Update omits a nil ResourceAddress and sends the other attributes, including
+// a nil ExpiresAt. Start from the result of Get to keep the current expiry.
 func (s *PolicyExemptionService) Update(ctx context.Context, orgID string, entity *PolicyExemption) (*PolicyExemption, error) {
 	if err := validateID("organizationID", orgID); err != nil {
 		return nil, err
@@ -89,7 +96,7 @@ func (s *PolicyExemptionService) Update(ctx context.Context, orgID string, entit
 	}
 
 	path := s.client.apiPath("organization", orgID, "policyExemption", entity.ID)
-	return s.update(ctx, path, entity)
+	return s.saveExemption(ctx, path, entity.ID, entity, Patch{})
 }
 
 // UpdateFields modifies only the attributes and relationships set in p on the policy exemption
@@ -104,7 +111,7 @@ func (s *PolicyExemptionService) UpdateFields(ctx context.Context, orgID, id str
 	}
 
 	path := s.client.apiPath("organization", orgID, "policyExemption", id)
-	return s.updateFields(ctx, path, id, p)
+	return s.saveExemption(ctx, path, id, nil, p)
 }
 
 // Delete removes a policy exemption.
@@ -141,7 +148,7 @@ func (s *PolicyExemptionService) UpdateFieldsByID(ctx context.Context, id string
 		return nil, err
 	}
 
-	return s.updateFields(ctx, s.client.apiPath("policy_exemption", id), id, p)
+	return s.saveExemption(ctx, s.client.apiPath("policy_exemption", id), id, nil, p)
 }
 
 // DeleteByID removes the policy exemption with the given id through the top-level /policy_exemption/{id} path.
