@@ -8,7 +8,7 @@ import (
 
 // dateLike matches attribute names that Elide renders as "object" because the
 // Java field is a date or timestamp. The client models these as *time.Time.
-var dateLike = regexp.MustCompile(`(Date|At|Timestamp|Expiration|Time)$`)
+var dateLike = regexp.MustCompile(`(Date|At|Timestamp|Expiration|Time|^driftFirstSeen|^driftLastChecked|^nextRefresh|^lastRefresh)$`)
 
 // IsDateLike reports whether an attribute name denotes a date or timestamp.
 func IsDateLike(name string) bool { return dateLike.MatchString(name) }

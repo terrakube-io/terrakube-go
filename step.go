@@ -4,16 +4,18 @@ import "context"
 
 // Step represents a Terrakube step resource within a job.
 type Step struct {
-	ID                string              `jsonapi:"primary,step"`
-	Name              string              `jsonapi:"attr,name"`
-	Output            *string             `jsonapi:"attr,output"`
-	Status            string              `jsonapi:"attr,status"`
-	StepNumber        int                 `jsonapi:"attr,stepNumber"`
-	DeliveryRevision  *int64              `jsonapi:"attr,deliveryRevision"`
-	DeliveryState     *string             `jsonapi:"attr,deliveryState"`
-	DeliveryTimestamp *int64              `jsonapi:"attr,deliveryTimestamp"`
-	Job               *Job                `jsonapi:"relation,job,omitempty"`
-	PolicyEvaluation  []*PolicyEvaluation `jsonapi:"relation,policyEvaluation,omitempty"`
+	ID                  string              `jsonapi:"primary,step"`
+	Name                string              `jsonapi:"attr,name"`
+	Output              *string             `jsonapi:"attr,output"`
+	Status              string              `jsonapi:"attr,status"`
+	StepNumber          int                 `jsonapi:"attr,stepNumber"`
+	DeliveryRevision    *int64              `jsonapi:"attr,deliveryRevision"`
+	DeliveryState       *string             `jsonapi:"attr,deliveryState"`
+	DeliveryTimestamp   *int64              `jsonapi:"attr,deliveryTimestamp"`
+	ExecutionDurationMs *int64              `jsonapi:"attr,executionDurationMs,omitempty"`
+	ExecutionPhase      *string             `jsonapi:"attr,executionPhase,omitempty"`
+	Job                 *Job                `jsonapi:"relation,job,omitempty"`
+	PolicyEvaluation    []*PolicyEvaluation `jsonapi:"relation,policyEvaluation,omitempty"`
 }
 
 // StepService handles communication with the step related methods of the

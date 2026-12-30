@@ -4,6 +4,12 @@ import "context"
 
 // Organization represents a Terrakube organization resource.
 type Organization struct {
+	ManagedInCodeRepository    *string                      `jsonapi:"attr,managedInCodeRepository,omitempty"`
+	ManagedInCodeMode          *string                      `jsonapi:"attr,managedInCodeMode,omitempty"`
+	ProjectLandingTab          *string                      `jsonapi:"attr,projectLandingTab,omitempty"`
+	DefaultProjectID           *string                      `jsonapi:"attr,default_project_id,omitempty"`
+	DefaultAgent               *Agent                       `jsonapi:"relation,defaultAgent,omitempty"`
+	PRApplyMinRequirement      *string                      `jsonapi:"attr,prApplyMinRequirement,omitempty"`
 	ID                         string                       `jsonapi:"primary,organization"`
 	Name                       string                       `jsonapi:"attr,name"`
 	Description                *string                      `jsonapi:"attr,description"`
@@ -26,6 +32,10 @@ type Organization struct {
 	NotificationConfigurations []*NotificationConfiguration `jsonapi:"relation,notificationConfiguration,omitempty"`
 	PolicyExemption            []*PolicyExemption           `jsonapi:"relation,policyExemption,omitempty"`
 	PolicySet                  []*PolicySet                 `jsonapi:"relation,policySet,omitempty"`
+	Announcement               []*Announcement              `jsonapi:"relation,announcement,omitempty"`
+	ProjectSummary             []*ProjectSummary            `jsonapi:"relation,projectSummary,omitempty"`
+	ProviderPublishEvent       []*ProviderPublishEvent      `jsonapi:"relation,providerPublishEvent,omitempty"`
+	ProviderSigningKey         []*ProviderSigningKey        `jsonapi:"relation,providerSigningKey,omitempty"`
 }
 
 // OrganizationService handles communication with the organization related
@@ -77,7 +87,15 @@ func (s *OrganizationService) Update(ctx context.Context, org *Organization) (*O
 	}
 
 	path := s.client.apiPath("organization", org.ID)
-	return s.update(ctx, path, org)
+	// These relationships are server-maintained projections, even for administrators.
+	writable := *org
+	writable.ProjectSummary = nil
+	writable.ProviderPublishEvent = nil
+	updated, err := s.update(ctx, path, &writable)
+	if updated == &writable {
+		return org, err
+	}
+	return updated, err
 }
 
 // UpdateFields modifies only the attributes and relationships set in p on the organization

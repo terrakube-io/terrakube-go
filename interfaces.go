@@ -1320,11 +1320,6 @@ type ProjectLister interface {
 	List(ctx context.Context, orgID string, opts *ListOptions) ([]*Project, error)
 }
 
-// ProjectTagLister lists a project's default workspace tags.
-type ProjectTagLister interface {
-	ListTags(ctx context.Context, organizationID, projectID string, opts *ListOptions) ([]*ProjectTag, error)
-}
-
 // ProjectGetter retrieves a single project.
 type ProjectGetter interface {
 	Get(ctx context.Context, orgID, id string) (*Project, error)
@@ -2043,6 +2038,64 @@ type StepLogFollower interface {
 	Follow(ctx context.Context, orgID, jobID, stepID string, opts *StepLogFollowOptions, fn func(StepLogEvent) error) error
 }
 
+// ProjectSummaryLister lists project summaries.
+type ProjectSummaryLister interface {
+	List(ctx context.Context, orgID string, opts *ListOptions) ([]*ProjectSummary, error)
+}
+
+// ProjectSummaryGetter retrieves a single project summary.
+type ProjectSummaryGetter interface {
+	Get(ctx context.Context, orgID, projectSummaryID string) (*ProjectSummary, error)
+}
+
+// ProjectSummaryReader combines all project summary operations.
+type ProjectSummaryReader interface {
+	ProjectSummaryLister
+	ProjectSummaryGetter
+}
+
+// ProviderDocumentationGetter retrieves a single provider documentation.
+type ProviderDocumentationGetter interface {
+	Get(ctx context.Context, orgID, providerID, versionID, providerDocumentationID string) (*ProviderDocumentation, error)
+}
+
+// ProviderDocumentationDeleter deletes provider documentations.
+type ProviderDocumentationDeleter interface {
+	Delete(ctx context.Context, orgID, providerID, versionID, providerDocumentationID string) error
+}
+
+// ProviderDocumentationPageLister lists provider documentation pages.
+type ProviderDocumentationPageLister interface {
+	List(ctx context.Context, orgID, providerID, versionID, documentationID string, opts *ListOptions) ([]*ProviderDocumentationPage, error)
+}
+
+// ProviderDocumentationPageGetter retrieves a single provider documentation page.
+type ProviderDocumentationPageGetter interface {
+	Get(ctx context.Context, orgID, providerID, versionID, documentationID, providerDocumentationPageID string) (*ProviderDocumentationPage, error)
+}
+
+// ProviderDocumentationPageReader combines all provider documentation page operations.
+type ProviderDocumentationPageReader interface {
+	ProviderDocumentationPageLister
+	ProviderDocumentationPageGetter
+}
+
+// ProviderPublishEventLister lists provider publish events.
+type ProviderPublishEventLister interface {
+	List(ctx context.Context, orgID string, opts *ListOptions) ([]*ProviderPublishEvent, error)
+}
+
+// ProviderPublishEventGetter retrieves a single provider publish event.
+type ProviderPublishEventGetter interface {
+	Get(ctx context.Context, orgID, providerPublishEventID string) (*ProviderPublishEvent, error)
+}
+
+// ProviderPublishEventReader combines all provider publish event operations.
+type ProviderPublishEventReader interface {
+	ProviderPublishEventLister
+	ProviderPublishEventGetter
+}
+
 // Compile-time interface satisfaction checks.
 var (
 	_ OrganizationCRUD              = (*OrganizationService)(nil)
@@ -2076,7 +2129,6 @@ var (
 	_ GithubAppTokenCRUD            = (*GithubAppTokenService)(nil)
 	_ AddressCRUD                   = (*AddressService)(nil)
 	_ ProjectCRUD                   = (*ProjectService)(nil)
-	_ ProjectTagLister              = (*ProjectService)(nil)
 	_ ProjectAccessCRUD             = (*ProjectAccessService)(nil)
 	_ FederatedCRUD                 = (*FederatedService)(nil)
 	_ FederatedClaimCRUD            = (*FederatedClaimService)(nil)
@@ -2099,6 +2151,12 @@ var (
 	_ CurrentTeamsLister            = (*AccessService)(nil)
 	_ PermissionsGetter             = (*AccessService)(nil)
 	_ WorkspacePermissionsGetter    = (*AccessService)(nil)
+	_ ProjectSummaryReader          = (*ProjectSummaryService)(nil)
+	_ ProviderDocumentationGetter   = (*ProviderDocumentationService)(nil)
+
+	_ ProviderDocumentationDeleter    = (*ProviderDocumentationService)(nil)
+	_ ProviderDocumentationPageReader = (*ProviderDocumentationPageService)(nil)
+	_ ProviderPublishEventReader      = (*ProviderPublishEventService)(nil)
 )
 
 // Compile-time checks for the methods on top-level paths.

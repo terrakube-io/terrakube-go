@@ -1,16 +1,26 @@
 package terrakube
 
-import "context"
+import (
+	"context"
+	"time"
+)
 
 // ProviderVersion represents a Terrakube provider version resource.
 type ProviderVersion struct {
-	ID                 string            `jsonapi:"primary,version"`
-	VersionNumber      string            `jsonapi:"attr,versionNumber"`
-	Protocols          *string           `jsonapi:"attr,protocols"`
-	DeprecationMessage *string           `jsonapi:"attr,deprecationMessage"`
-	Status             *string           `jsonapi:"attr,status"`
-	Provider           *Provider         `jsonapi:"relation,provider,omitempty"`
-	Implementations    []*Implementation `jsonapi:"relation,implementation,omitempty"`
+	Verified           *bool                  `jsonapi:"attr,verified,omitempty"`
+	SigningKey         *ProviderSigningKey    `jsonapi:"relation,signingKey,omitempty"`
+	Documentation      *ProviderDocumentation `jsonapi:"relation,documentation,omitempty"`
+	ID                 string                 `jsonapi:"primary,version"`
+	VersionNumber      string                 `jsonapi:"attr,versionNumber"`
+	Protocols          *string                `jsonapi:"attr,protocols"`
+	DeprecationMessage *string                `jsonapi:"attr,deprecationMessage"`
+	Status             *string                `jsonapi:"attr,status"`
+	CreatedBy          *string                `jsonapi:"attr,createdBy"`
+	CreatedDate        *time.Time             `jsonapi:"attr,createdDate,rfc3339"`
+	UpdatedBy          *string                `jsonapi:"attr,updatedBy"`
+	UpdatedDate        *time.Time             `jsonapi:"attr,updatedDate,rfc3339"`
+	Provider           *Provider              `jsonapi:"relation,provider,omitempty"`
+	Implementations    []*Implementation      `jsonapi:"relation,implementation,omitempty"`
 }
 
 // ProviderVersionService handles communication with the provider version
@@ -61,7 +71,7 @@ func (s *ProviderVersionService) Create(ctx context.Context, orgID, providerID s
 	}
 
 	path := s.client.apiPath("organization", orgID, "provider", providerID, "version")
-	return s.create(ctx, path, version)
+	return s.create(ctx, path, version.writable())
 }
 
 // CreateFields creates a new version for the given provider, sending only the attributes and
@@ -95,7 +105,7 @@ func (s *ProviderVersionService) Update(ctx context.Context, orgID, providerID s
 	}
 
 	path := s.client.apiPath("organization", orgID, "provider", providerID, "version", version.ID)
-	return s.update(ctx, path, version)
+	return s.update(ctx, path, version.writable())
 }
 
 // UpdateFields modifies only the attributes and relationships set in p on the provider version
@@ -131,4 +141,12 @@ func (s *ProviderVersionService) Delete(ctx context.Context, orgID, providerID, 
 
 	path := s.client.apiPath("organization", orgID, "provider", providerID, "version", id)
 	return s.del(ctx, path)
+}
+
+// writable returns a copy without server-managed fields that Elide rejects on writes.
+func (m ProviderVersion) writable() *ProviderVersion {
+	m.Verified = nil
+	m.SigningKey = nil
+	m.Documentation = nil
+	return &m
 }

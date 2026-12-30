@@ -49,6 +49,13 @@ type Job struct {
 	VariableNames                  []string            `jsonapi:"attr,variableNames,omitempty"`
 	Variables                      map[string]any      `jsonapi:"attr,variables"`
 	VariablesAsArguments           bool                `jsonapi:"attr,variablesAsArguments,omitempty"`
+	ApplyDurationMs                *int64              `jsonapi:"attr,applyDurationMs,omitempty"`
+	DriftResult                    *string             `jsonapi:"attr,driftResult,omitempty"`
+	PlanAdd                        *int32              `jsonapi:"attr,planAdd,omitempty"`
+	PlanChange                     *int32              `jsonapi:"attr,planChange,omitempty"`
+	PlanDestroy                    *int32              `jsonapi:"attr,planDestroy,omitempty"`
+	PlanDurationMs                 *int64              `jsonapi:"attr,planDurationMs,omitempty"`
+	QueuedAt                       *time.Time          `jsonapi:"attr,queuedAt,rfc3339,omitempty"`
 	Organization                   *Organization       `jsonapi:"relation,organization,omitempty"`
 	Workspace                      *Workspace          `jsonapi:"relation,workspace,omitempty"`
 	Steps                          []*Step             `jsonapi:"relation,step,omitempty"`
@@ -95,7 +102,7 @@ func (s *JobService) Create(ctx context.Context, orgID string, job *Job) (*Job, 
 	}
 
 	path := s.client.apiPath("organization", orgID, "job")
-	return s.create(ctx, path, job)
+	return s.create(ctx, path, job.writable())
 }
 
 // CreateFields creates a new job in the given organization, sending only the attributes and
@@ -123,7 +130,7 @@ func (s *JobService) Update(ctx context.Context, orgID string, job *Job) (*Job, 
 	}
 
 	path := s.client.apiPath("organization", orgID, "job", job.ID)
-	return s.update(ctx, path, job)
+	return s.update(ctx, path, job.writable())
 }
 
 // UpdateFields modifies only the attributes and relationships set in p on the job
@@ -153,4 +160,16 @@ func (s *JobService) Delete(ctx context.Context, orgID, id string) error {
 
 	path := s.client.apiPath("organization", orgID, "job", id)
 	return s.del(ctx, path)
+}
+
+// writable returns a copy without server-managed fields that Elide rejects on writes.
+func (m Job) writable() *Job {
+	m.QueuedAt = nil
+	m.PlanAdd = nil
+	m.PlanChange = nil
+	m.PlanDestroy = nil
+	m.PlanDurationMs = nil
+	m.ApplyDurationMs = nil
+	m.DriftResult = nil
+	return &m
 }

@@ -1,11 +1,12 @@
 # Vendored Terrakube OpenAPI documents
 
-`v{VERSION}.json` is the OpenAPI document of Terrakube API `{VERSION}`. The library targets one version at a time: the file matching the `APIVersion` constant in `client.go`. CI checks the client against it (`speccheck check --fail-on-missing`).
+`v{VERSION}.json` is the OpenAPI document of Terrakube API `{VERSION}`. The library targets one version at a time: the file matching the `TargetAPIVersion()` function in `client.go`. CI checks the client against it (`speccheck check --fail-on-missing`).
 
 | File | Source | Fetched |
 |------|--------|---------|
 | `v2.34.1.json` | `GET /doc` of a Terrakube 2.34.1 API server (docker-compose stack) | 2026-11-13 |
 | `v2.34.3.json` | `GET /doc` of a Terrakube 2.34.3 API server (Minikube) | 2026-12-28 |
+| `v2.35.0.json` | `GET /doc` from unreleased Terrakube main at c1d8aaed9. Refresh against the release before publishing. | 2026-12-29 |
 
 ## Format
 
@@ -33,4 +34,4 @@ Files are normalized by `speccheck fetch`: parsed as OpenAPI 3, re-encoded as in
 
 - Every relationship's `data` is rendered as an array; cardinality comes from the `/relationships/{name}` endpoints.
 - Only some nested paths are listed, but the server serves every relationship chain. `speccheck` resolves undocumented paths hop by hop through the relationships.
-- Some fields the server returns may be hidden from the document. Fields the document does not list are kept in the client and marked with a `// Deprecated:` doc comment for review, never deleted. For attributes added ahead of the pinned document, `attributeSince` in `tools/speccheck/sync.go` records the first release line. `sync` only proposes deprecation from that line onwards. `check` still reports fields missing from the document.
+- Some fields the server returns may be hidden from the document. Fields the document does not list are kept in the client and marked with a `// Deprecated:` doc comment for review, never deleted.

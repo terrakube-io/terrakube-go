@@ -85,8 +85,15 @@ func (c *Client) doList[T any](req *http.Request) ([]*T, *pageInfo, error) {
 	return result, envelope.Meta.Page, nil
 }
 
-// APIVersion is the Terrakube OpenAPI specification version this library targets.
+// APIVersion is the original v1 API target. Its value is frozen for Go compatibility.
+//
+// Deprecated: Use TargetAPIVersion for the current OpenAPI version.
 const APIVersion = "2.34.1"
+
+const targetAPIVersion = "2.35.0"
+
+// TargetAPIVersion reports the Terrakube OpenAPI specification version targeted by this SDK.
+func TargetAPIVersion() string { return targetAPIVersion }
 
 const (
 	apiBasePath  = "/api/v1/"
@@ -120,11 +127,14 @@ type ListOptions struct {
 
 // Client manages communication with the Terrakube API.
 type Client struct {
-	baseURL     *url.URL
-	token       string
-	httpClient  *http.Client
-	userAgent   string
-	insecureTLS bool
+	ProviderSigningKeys *ProviderSigningKeyService
+	Announcements       *AnnouncementService
+	ProjectTags         *ProjectTagService
+	baseURL             *url.URL
+	token               string
+	httpClient          *http.Client
+	userAgent           string
+	insecureTLS         bool
 
 	Organizations              *OrganizationService
 	Workspaces                 *WorkspaceService
@@ -175,6 +185,10 @@ type Client struct {
 	StepLogs                   *StepLogService
 	PATs                       *PATService
 	Access                     *AccessService
+	ProjectSummaries           *ProjectSummaryService
+	ProviderDocumentations     *ProviderDocumentationService
+	ProviderDocumentationPages *ProviderDocumentationPageService
+	ProviderPublishEvents      *ProviderPublishEventService
 }
 
 // Option configures a Client.
@@ -321,6 +335,9 @@ func NewClient(opts ...Option) (*Client, error) {
 	c.ModuleVersions = &ModuleVersionService{client: c, filterKey: "filter[module_version]"}
 	c.GithubAppTokens = &GithubAppTokenService{client: c}
 	c.Addresses = &AddressService{client: c, filterKey: "filter[address]"}
+	c.ProjectTags = &ProjectTagService{client: c, filterKey: "filter[project_tag]"}
+	c.Announcements = &AnnouncementService{client: c, filterKey: "filter[announcement]"}
+	c.ProviderSigningKeys = &ProviderSigningKeyService{client: c, filterKey: "filter[provider_signing_key]"}
 	c.Projects = &ProjectService{client: c, filterKey: "filter[project]"}
 	c.ProjectAccess = &ProjectAccessService{client: c, filterKey: "filter[project_access]"}
 	c.Federated = &FederatedService{client: c, paged: true, filterKey: "filter[federated]"}
@@ -340,6 +357,10 @@ func NewClient(opts ...Option) (*Client, error) {
 	c.StepLogs = &StepLogService{client: c}
 	c.PATs = &PATService{client: c}
 	c.Access = &AccessService{client: c}
+	c.ProjectSummaries = &ProjectSummaryService{client: c, filterKey: "filter[project_summary]"}
+	c.ProviderDocumentations = &ProviderDocumentationService{client: c, filterKey: "filter[provider_documentation]"}
+	c.ProviderDocumentationPages = &ProviderDocumentationPageService{client: c, filterKey: "filter[provider_documentation_page]"}
+	c.ProviderPublishEvents = &ProviderPublishEventService{client: c, filterKey: "filter[provider_publish_event]"}
 
 	return c, nil
 }

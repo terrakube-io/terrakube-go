@@ -135,8 +135,14 @@ The server lets only an interactive user create tokens: `PATs.Create` answers 40
 | Step | `Steps` | Job |
 | Address | `Addresses` | Job |
 | Project | `Projects` | Organization |
+| Project Tag | `ProjectTags` | Project |
+| Project Summary | `ProjectSummaries` | Organization |
+| Announcement | `Announcements` | Organization |
+| Provider Signing Key | `ProviderSigningKeys` | Organization |
+| Provider Publish Event | `ProviderPublishEvents` | Organization |
+| Provider Documentation | `ProviderDocumentations` | Provider version |
+| Provider Documentation Page | `ProviderDocumentationPages` | Provider documentation |
 | Project Access | `ProjectAccess` | Project |
-| Project Tag | `Projects.ListTags` | Project (Terrakube 2.35+) |
 | Federated | `Federated` | Top-level |
 | Federated Claim | `FederatedClaims` | Federated |
 | Provider | `Providers` | Organization |
@@ -160,10 +166,10 @@ The server lets only an interactive user create tokens: `PATs.Create` answers 40
 
 ## API Version
 
-The `APIVersion` constant tracks which Terrakube OpenAPI specification version this library targets.
+The `TargetAPIVersion()` function tracks which Terrakube OpenAPI specification version this library targets.
 
 ```go
-fmt.Println(terrakube.APIVersion) // "2.34.1"
+fmt.Println(terrakube.TargetAPIVersion()) // "2.35.0" (prerelease)
 ```
 
 To check compatibility with the additional 2.34.3 snapshot, run `go -C tools/speccheck run . check --version 2.34.3 --fail-on-missing`.
@@ -172,7 +178,7 @@ To check compatibility with the additional 2.34.3 snapshot, run `go -C tools/spe
 
 From v1.0.0 the library follows [Semantic Versioning](https://semver.org/). Within a major version the exported API of the `terrakube` package does not change incompatibly.
 
-- **Terrakube.** A release targets exactly one Terrakube API version, the one in `APIVersion`. Support for a newer Terrakube version ships as a minor release. Other server versions may work but are not tested.
+- **Terrakube.** A release targets exactly one Terrakube API version, the one in `TargetAPIVersion()`. Support for a newer Terrakube version ships as a minor release. Other server versions may work but are not tested.
 - **Removed attributes.** When Terrakube drops an attribute, the struct field stays and is marked deprecated; it is removed only in the next major version.
 - **Go.** The library requires the latest stable Go release, and only that release is tested. Moving to a newer Go release is a minor release, not a breaking change.
 - **Not covered.** Behavior that only mirrors the server, such as which resource types it can paginate; the `testutil` package, which exists for this library's own tests; and `tools/speccheck`, a separate module.
@@ -218,7 +224,7 @@ mise run coverage     # test with coverage report
 
 ## OpenAPI Spec Tracking
 
-The library supports one Terrakube API version at a time, the one in the `APIVersion` constant. Its OpenAPI document is vendored in [`openapi/`](openapi/). The `speccheck` tool in [`tools/speccheck`](tools/speccheck) (a separate Go module, so its dependencies never reach the library) keeps the client and the document in step:
+The library supports one Terrakube API version at a time, the one in the `TargetAPIVersion()` function. Its OpenAPI document is vendored in [`openapi/`](openapi/). The `speccheck` tool in [`tools/speccheck`](tools/speccheck) (a separate Go module, so its dependencies never reach the library) keeps the client and the document in step:
 
 ```bash
 mise run spec-check                                  # compare models, paths, and filter keys with openapi/v{APIVersion}.json
@@ -233,7 +239,7 @@ To move to a new Terrakube release:
 
 1. Fetch its document. Terrakube no longer publishes current documents on GitHub, so fetch it from a running server of that version (`GET /doc`, bearer token from `$TERRAKUBE_TOKEN`). `--repo`/`--ref` fetch from GitHub when an upstream file exists.
 2. Run `spec-diff` against the current version to see what changed.
-3. Run `spec-sync --to=<version>`. It updates `APIVersion`, fixes resource types and filter keys, adds new attributes and relationships, marks fields the document no longer lists with a `// Deprecated:` doc comment (it never deletes them), and generates new resources with their service, interfaces, and tests.
+3. Run `spec-sync --to=<version>`. It updates the version returned by `TargetAPIVersion()`, fixes resource types and filter keys, adds new attributes and relationships, marks fields the document no longer lists with a `// Deprecated:` doc comment (it never deletes them), and generates new resources with their service, interfaces, and tests.
 4. Review the generated code, add new resources to the table above, and run `mise run check` and `mise run spec-check -- --fail-on-missing`.
 
 CI runs the tool's tests and fails when the client no longer matches the vendored document.

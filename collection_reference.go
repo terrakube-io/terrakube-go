@@ -17,11 +17,11 @@ const (
 // Project only. For ORGANIZATION leave both Workspace and Project nil.
 // Older servers omit Scope when reading a reference.
 type CollectionReference struct {
+	Scope       *string     `jsonapi:"attr,scope,omitempty"`
+	Project     *Project    `jsonapi:"relation,project,omitempty"`
 	ID          string      `jsonapi:"primary,reference"`
 	Description *string     `jsonapi:"attr,description"`
-	Scope       *string     `jsonapi:"attr,scope,omitempty"`
 	Workspace   *Workspace  `jsonapi:"relation,workspace,omitempty"`
-	Project     *Project    `jsonapi:"relation,project,omitempty"`
 	Collection  *Collection `jsonapi:"relation,collection,omitempty"`
 }
 

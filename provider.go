@@ -1,14 +1,22 @@
 package terrakube
 
-import "context"
+import (
+	"context"
+	"time"
+)
 
 // Provider represents a Terrakube provider resource within an organization.
 type Provider struct {
+	Hosted            *bool              `jsonapi:"attr,hosted,omitempty"`
 	ID                string             `jsonapi:"primary,provider"`
 	Name              string             `jsonapi:"attr,name"`
 	Description       *string            `jsonapi:"attr,description"`
 	Imported          bool               `jsonapi:"attr,imported"`
 	RegistryNamespace *string            `jsonapi:"attr,registryNamespace,omitempty"`
+	CreatedBy         *string            `jsonapi:"attr,createdBy"`
+	CreatedDate       *time.Time         `jsonapi:"attr,createdDate,rfc3339"`
+	UpdatedBy         *string            `jsonapi:"attr,updatedBy"`
+	UpdatedDate       *time.Time         `jsonapi:"attr,updatedDate,rfc3339"`
 	Organization      *Organization      `jsonapi:"relation,organization,omitempty"`
 	Versions          []*ProviderVersion `jsonapi:"relation,version,omitempty"`
 }
@@ -80,7 +88,12 @@ func (s *ProviderService) Update(ctx context.Context, orgID string, provider *Pr
 	}
 
 	path := s.client.apiPath("organization", orgID, "provider", provider.ID)
-	return s.update(ctx, path, provider)
+	if provider.Hosted != nil && *provider.Hosted {
+		return s.UpdateFields(ctx, orgID, provider.ID, Patch{Attributes: map[string]any{"description": provider.Description}})
+	}
+	writable := *provider
+	writable.Hosted = nil
+	return s.update(ctx, path, &writable)
 }
 
 // UpdateFields modifies only the attributes and relationships set in p on the provider

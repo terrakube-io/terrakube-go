@@ -32,30 +32,29 @@ func TestProjectDefaults(t *testing.T) {
 	}
 }
 
-func TestProjectServiceListTags(t *testing.T) {
+func TestProjectTagService_List(t *testing.T) {
 	t.Parallel()
 	srv := testutil.NewServer(t)
 	srv.HandleFunc("GET /api/v1/organization/o/project/p/projectTag", func(w http.ResponseWriter, r *http.Request) {
 		if r.Header.Get("Authorization") == "" {
 			t.Error("missing authorization")
 		}
-		if r.URL.Query().Get("page[number]") == "2" {
-			_, _ = w.Write([]byte(`{"data":[{"type":"project_tag","id":"link-2","attributes":{"tagId":"team","value":null}}]}`))
-			return
+		if r.URL.RawQuery != "" {
+			t.Errorf("unexpected query for project tags: %s", r.URL.RawQuery)
 		}
-		_, _ = w.Write([]byte(`{"data":[{"type":"project_tag","id":"link-1","attributes":{"tagId":"env","value":"prod"}}],"meta":{"page":{"limit":1,"totalPages":2}}}`))
+		_, _ = w.Write([]byte(`{"data":[{"type":"project_tag","id":"link-1","attributes":{"tagId":"env","value":"prod"}},{"type":"project_tag","id":"link-2","attributes":{"tagId":"team","value":null}}]}`))
 	})
 	srv.HandleFunc("GET /api/v1/organization/o/project/hidden/projectTag", func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusForbidden) })
 	c := newTestClient(t, srv)
-	tags, err := c.Projects.ListTags(t.Context(), "o", "p", nil)
-	if err != nil || len(tags) != 2 || tags[0].ID != "link-1" || tags[0].TagID != "env" || tags[0].Value == nil || *tags[0].Value != "prod" || tags[1].Value != nil {
+	tags, err := c.ProjectTags.List(t.Context(), "o", "p", nil)
+	if err != nil || len(tags) != 2 || tags[0].ID != "link-1" || tags[0].TagID != "env" || tags[0].Value == nil || *tags[0].Value != "prod" || tags[1].ID != "link-2" || tags[1].TagID != "team" || tags[1].Value != nil {
 		t.Fatalf("tags: %+v %v", tags, err)
 	}
-	_, err = c.Projects.ListTags(t.Context(), "", "p", nil)
+	_, err = c.ProjectTags.List(t.Context(), "", "p", nil)
 	assertValidationError(t, err, "organizationID")
-	_, err = c.Projects.ListTags(t.Context(), "o", "", nil)
+	_, err = c.ProjectTags.List(t.Context(), "o", "", nil)
 	assertValidationError(t, err, "projectID")
-	_, err = c.Projects.ListTags(t.Context(), "o", "hidden", nil)
+	_, err = c.ProjectTags.List(t.Context(), "o", "hidden", nil)
 	if !terrakube.IsForbidden(err) {
 		t.Fatalf("expected forbidden, got %v", err)
 	}

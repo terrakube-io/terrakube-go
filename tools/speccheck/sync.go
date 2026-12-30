@@ -105,33 +105,6 @@ type deprecation struct {
 	JSONName string
 }
 
-// attributeSince records attributes added ahead of the pinned document,
-// keyed by JSON:API type and attribute. A document from an older release
-// line cannot tell us that a later attribute was removed.
-var attributeSince = map[string]struct{ major, minor uint }{
-	"reference.scope":                 {2, 35},
-	"project.ownerTeam":               {2, 35},
-	"project.landingTab":              {2, 35},
-	"project.defaultTerraformVersion": {2, 35},
-	"project.defaultTemplate":         {2, 35},
-	"project.defaultExecutionMode":    {2, 35},
-	"project.inheritAgent":            {2, 35},
-}
-
-// predatesAttribute compares the target release line, including prereleases.
-// Unknown attributes and malformed versions keep the deprecation check.
-func predatesAttribute(version, resourceType, attr string) bool {
-	since, known := attributeSince[resourceType+"."+attr]
-	if !known || !versionPattern.MatchString(version) {
-		return false
-	}
-	var major, minor uint
-	if _, err := fmt.Sscanf(version, "%d.%d", &major, &minor); err != nil {
-		return false
-	}
-	return major < since.major || (major == since.major && minor < since.minor)
-}
-
 // planSync compares the compiled client with spec and works out the source
 // changes. Type fixes come first so that fields are reconciled against the
 // right schema.
@@ -149,7 +122,7 @@ func planSync(spec *speccheck.Spec, version string) (syncPlan, error) {
 	if err != nil {
 		return syncPlan{}, err
 	}
-	plan := syncPlan{Version: version, OldVersion: terrakube.APIVersion}
+	plan := syncPlan{Version: version, OldVersion: terrakube.TargetAPIVersion()}
 
 	// 1. Correct JSON:API types from the type the service's own path returns.
 	typeOf := map[string]string{} // model name -> resource type after fixes
@@ -269,7 +242,7 @@ func planSync(spec *speccheck.Spec, version string) (syncPlan, error) {
 			plan.NewFields = append(plan.NewFields, newField{Model: name, GoName: f.GoName, GoType: f.GoType, JSONName: rel, Relation: true})
 		}
 		for _, f := range m.Attributes {
-			if _, ok := res.Attributes[f.JSONName]; !ok && !predatesAttribute(version, m.ResourceType, f.JSONName) {
+			if _, ok := res.Attributes[f.JSONName]; !ok {
 				plan.Deprecations = append(plan.Deprecations, deprecation{Model: name, GoName: f.GoName, JSONName: f.JSONName})
 			}
 		}

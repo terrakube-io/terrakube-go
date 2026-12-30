@@ -23,7 +23,7 @@ import (
 // unit tests answer from mocks written from this library's own assumptions;
 // this test is the one that notices when the server disagrees with them.
 //
-// It needs a server of the version in APIVersion and a token of an instance
+// It needs a server of the version reported by TargetAPIVersion and a token of an instance
 // administrator:
 //
 //	TERRAKUBE_SMOKE_ENDPOINT=https://terrakube-api.localhost \
