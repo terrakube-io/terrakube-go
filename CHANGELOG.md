@@ -8,6 +8,8 @@ Releases up to v0.5.0 are described in the [GitHub release notes](https://github
 
 ### Added
 
+- Read module refresh revisions, branch preview metadata and existing module shares on Terrakube 2.35 with `Modules`, `ModuleVersions` and `ModuleShares`. Typed requests omit these read-only fields.
+- The registry service can read the optional VCS identifier on GitHub App tokens. Typed requests omit `GithubAppToken.VCSID`.
 - `PolicyExemption.ResourceAddress` restricts a policy waiver to one Terraform resource address. New restrictions require a supporting API with read access. Omitted addresses leave existing exemptions unchanged.
 - Read project execution defaults, owner and landing tab with `Projects.Get` and default tags with `ProjectTags.List` on Terrakube 2.35.
 - Attach a collection to a project or the whole organization on Terrakube 2.35 with `CollectionReference.Scope` and `CollectionReference.Project`. Leave `Scope` unset for workspace attachments that must also work on older servers.

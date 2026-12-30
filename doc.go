@@ -43,6 +43,7 @@
 //
 // Module children:
 //   - [ModuleVersionService]
+//   - [ModuleShareService]
 //
 // Provider children:
 //   - [ProviderVersionService] -> [ImplementationService]
@@ -73,7 +74,8 @@
 //   - [WebhookEventService]
 //
 // Standalone resources (no organization parent):
-//   - [GithubAppTokenService], [ActionService], [FederatedService]
+//   - [GithubAppTokenService] (registry service only, read-only)
+//   - [ActionService], [FederatedService]
 //
 // [OperationsService] submits JSON:API atomic operations: several changes in
 // one request that the server applies together or not at all.

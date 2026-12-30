@@ -14,6 +14,7 @@ import (
 	"net/url"
 	"path"
 	"reflect"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -164,6 +165,7 @@ type Client struct {
 	ProviderVersions           *ProviderVersionService
 	Implementations            *ImplementationService
 	ModuleVersions             *ModuleVersionService
+	ModuleShares               *ModuleShareService
 	GithubAppTokens            *GithubAppTokenService
 	Addresses                  *AddressService
 	Projects                   *ProjectService
@@ -333,6 +335,7 @@ func NewClient(opts ...Option) (*Client, error) {
 	c.ProviderVersions = &ProviderVersionService{client: c, filterKey: "filter[version]"}
 	c.Implementations = &ImplementationService{client: c, filterKey: "filter[implementation]"}
 	c.ModuleVersions = &ModuleVersionService{client: c, filterKey: "filter[module_version]"}
+	c.ModuleShares = &ModuleShareService{client: c, filterKey: "filter[module_share]"}
 	c.GithubAppTokens = &GithubAppTokenService{client: c}
 	c.Addresses = &AddressService{client: c, filterKey: "filter[address]"}
 	c.ProjectTags = &ProjectTagService{client: c, filterKey: "filter[project_tag]"}
@@ -385,6 +388,51 @@ func (c *Client) endpointURL(reqPath string) *url.URL {
 	return &u
 }
 
+// marshalRequestPayload omits server-owned registry metadata from typed writes.
+// jsonapi also serializes related records in "included", so clearing fields on
+// the primary object alone would still echo them on a parent update.
+func marshalRequestPayload(w io.Writer, body any) error {
+	payload, err := jsonapi.Marshal(body)
+	if err != nil {
+		return err
+	}
+
+	strip := func(node *jsonapi.Node) {
+		switch node.Type {
+		case "github_app_token":
+			delete(node.Attributes, "vcsId")
+		case "module":
+			// Included modules do not pass through Module.writable.
+			delete(node.Attributes, "nextRefresh")
+			delete(node.Attributes, "lastRefresh")
+			delete(node.Attributes, "lastTagDetectedAt")
+			delete(node.Attributes, "lastRefreshError")
+			delete(node.Attributes, "refreshRevision")
+			delete(node.Relationships, "share")
+		case "module_version":
+			delete(node.Attributes, "previewBranch")
+			delete(node.Attributes, "previewSha256")
+		}
+	}
+	stripIncluded := func(nodes []*jsonapi.Node) []*jsonapi.Node {
+		return slices.DeleteFunc(nodes, func(node *jsonapi.Node) bool {
+			strip(node)
+			return node.Type == "module_share"
+		})
+	}
+	switch p := payload.(type) {
+	case *jsonapi.OnePayload:
+		strip(p.Data)
+		p.Included = stripIncluded(p.Included)
+	case *jsonapi.ManyPayload:
+		for _, node := range p.Data {
+			strip(node)
+		}
+		p.Included = stripIncluded(p.Included)
+	}
+	return json.NewEncoder(w).Encode(payload)
+}
+
 // request builds an authenticated JSON:API HTTP request.
 func (c *Client) request(ctx context.Context, method, reqPath string, body any) (*http.Request, error) {
 	return c.requestWithQuery(ctx, method, reqPath, nil, body)
@@ -401,7 +449,7 @@ func (c *Client) requestWithQuery(ctx context.Context, method, reqPath string, p
 	var buf io.Reader
 	if body != nil {
 		var b bytes.Buffer
-		if err := jsonapi.MarshalPayload(&b, body); err != nil {
+		if err := marshalRequestPayload(&b, body); err != nil {
 			return nil, fmt.Errorf("marshaling request body: %w", err)
 		}
 		buf = &b

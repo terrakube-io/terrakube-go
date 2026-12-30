@@ -606,6 +606,7 @@ func TestNewClient_FilterKeys(t *testing.T) {
 		"ProviderVersions":      "filter[version]",
 		"Implementations":       "filter[implementation]",
 		"ModuleVersions":        "filter[module_version]",
+		"ModuleShares":          "filter[module_share]",
 		"GithubAppTokens":       "",
 		"Addresses":             "filter[address]",
 		"Projects":              "filter[project]",

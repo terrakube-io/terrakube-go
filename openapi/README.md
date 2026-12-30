@@ -6,7 +6,7 @@
 |------|--------|---------|
 | `v2.34.1.json` | `GET /doc` of a Terrakube 2.34.1 API server (docker-compose stack) | 2026-11-13 |
 | `v2.34.3.json` | `GET /doc` of a Terrakube 2.34.3 API server (Minikube) | 2026-12-28 |
-| `v2.35.0.json` | `GET /doc` from unreleased Terrakube main at 53421b4df. Refresh against the release before publishing. | 2026-12-30 |
+| `v2.35.0.json` | `GET /doc` from the local Terrakube 2.35 integration tree `599eccec0d20dc30b5ea77692848ab700e2f3ce3`. Refresh against the release before publishing. | 2026-12-30 |
 
 ## Format
 
