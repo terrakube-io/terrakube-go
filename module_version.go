@@ -8,6 +8,8 @@ type ModuleVersion struct {
 	Version            string  `jsonapi:"attr,version"`
 	Commit             *string `jsonapi:"attr,commit"`
 	GitTag             *string `jsonapi:"attr,gitTag,omitempty"`
+	PreviewBranch      *string `jsonapi:"attr,previewBranch,omitempty"` // Read-only. Set for branch previews.
+	PreviewSHA256      *string `jsonapi:"attr,previewSha256,omitempty"` // Read-only. Digest of the preview archive.
 	DeprecationMessage *string `jsonapi:"attr,deprecationMessage"`
 	Status             *string `jsonapi:"attr,status"`
 	Module             *Module `jsonapi:"relation,module,omitempty"`

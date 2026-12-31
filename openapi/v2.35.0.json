@@ -655,6 +655,11 @@
               "updatedDate": {
                 "description": "Read Permissions : (user is a registry service)\nUpdate Permissions : (NONE)",
                 "type": "object"
+              },
+              "vcsId": {
+                "description": "Read Permissions : (user is a registry service)\nUpdate Permissions : (NONE)",
+                "format": "uuid",
+                "type": "string"
               }
             },
             "type": "object"
@@ -1417,6 +1422,11 @@
                 "description": "Read Permissions : (team view module OR user is a registry service)\nUpdate Permissions : (team manage module OR user is a super service OR user is a registry service)",
                 "type": "string"
               },
+              "refreshRevision": {
+                "description": "Read Permissions : (team view module OR user is a registry service)\nUpdate Permissions : (NONE)",
+                "format": "int64",
+                "type": "integer"
+              },
               "registryPath": {
                 "description": "Read Permissions : (team view module OR user is a registry service)\nUpdate Permissions : (team manage module OR user is a super service OR user is a registry service)",
                 "type": "string"
@@ -1457,6 +1467,29 @@
                         "type": {
                           "enum": [
                             "organization"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              },
+              "share": {
+                "properties": {
+                  "data": {
+                    "items": {
+                      "description": "Read Permissions : (team manage module share OR user is a registry service)\nUpdate Permissions : (team manage module share)",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "enum": [
+                            "module_share"
                           ],
                           "type": "string"
                         }
@@ -1547,34 +1580,29 @@
         },
         "type": "object"
       },
-      "module_version": {
+      "module_share": {
         "properties": {
           "attributes": {
             "properties": {
-              "commit": {
-                "description": "Read Permissions : (team view module version OR user is a registry service)\nUpdate Permissions : (team manage module version OR user is a super service OR user is a registry service)",
+              "consumerId": {
+                "description": "Read Permissions : (team read module share OR (user is a registry service AND module share enabled))\nUpdate Permissions : (NONE)",
                 "type": "string"
               },
-              "deprecationMessage": {
-                "description": "Read Permissions : (team view module version OR user is a registry service)\nUpdate Permissions : (team manage module version OR user is a super service OR user is a registry service)",
+              "createdBy": {
+                "description": "Read Permissions : (team read module share OR (user is a registry service AND module share enabled))\nUpdate Permissions : (NONE)",
                 "type": "string"
               },
-              "gitTag": {
-                "description": "Read Permissions : (team view module version OR user is a registry service)\nUpdate Permissions : (team manage module version OR user is a super service OR user is a registry service)",
+              "createdDate": {
+                "description": "Read Permissions : (team read module share OR (user is a registry service AND module share enabled))\nUpdate Permissions : (NONE)",
+                "type": "object"
+              },
+              "updatedBy": {
+                "description": "Read Permissions : (team read module share OR (user is a registry service AND module share enabled))\nUpdate Permissions : (NONE)",
                 "type": "string"
               },
-              "status": {
-                "description": "Read Permissions : (team view module version OR user is a registry service)\nUpdate Permissions : (team manage module version OR user is a super service OR user is a registry service)",
-                "enum": [
-                  "active",
-                  "deprecated",
-                  "removed"
-                ],
-                "type": "string"
-              },
-              "version": {
-                "description": "Read Permissions : (team view module version OR user is a registry service)\nUpdate Permissions : (team manage module version OR user is a super service OR user is a registry service)",
-                "type": "string"
+              "updatedDate": {
+                "description": "Read Permissions : (team read module share OR (user is a registry service AND module share enabled))\nUpdate Permissions : (NONE)",
+                "type": "object"
               }
             },
             "type": "object"
@@ -1588,7 +1616,7 @@
                 "properties": {
                   "data": {
                     "items": {
-                      "description": "Read Permissions : (team view module version OR user is a registry service)\nUpdate Permissions : (team manage module version OR user is a super service OR user is a registry service)",
+                      "description": "Read Permissions : (team read module share OR (user is a registry service AND module share enabled))\nUpdate Permissions : (NONE)",
                       "properties": {
                         "id": {
                           "type": "string"
@@ -1611,7 +1639,85 @@
             "type": "object"
           },
           "type": {
-            "description": "Create Permissions : (team manage module version)\nDelete Permissions : (team manage module version)",
+            "description": "Create Permissions : (team manage module share)\nDelete Permissions : (team manage module share)",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "module_version": {
+        "properties": {
+          "attributes": {
+            "properties": {
+              "commit": {
+                "description": "Read Permissions : (team view module version OR user is a registry service)\nUpdate Permissions : ((team manage module version OR user is a super service OR user is a registry service) AND NOT published module preview)",
+                "type": "string"
+              },
+              "deprecationMessage": {
+                "description": "Read Permissions : (team view module version OR user is a registry service)\nUpdate Permissions : (team manage module version OR ((user is a super service OR user is a registry service) AND NOT published module preview))",
+                "type": "string"
+              },
+              "gitTag": {
+                "description": "Read Permissions : (team view module version OR user is a registry service)\nUpdate Permissions : ((team manage module version OR user is a super service OR user is a registry service) AND NOT published module preview)",
+                "type": "string"
+              },
+              "previewBranch": {
+                "description": "Read Permissions : (team view module version OR user is a registry service)\nUpdate Permissions : (NONE)",
+                "type": "string"
+              },
+              "previewSha256": {
+                "description": "Read Permissions : (team view module version OR user is a registry service)\nUpdate Permissions : (NONE)",
+                "type": "string"
+              },
+              "status": {
+                "description": "Read Permissions : (team view module version OR user is a registry service)\nUpdate Permissions : (team manage module version OR ((user is a super service OR user is a registry service) AND NOT published module preview))",
+                "enum": [
+                  "active",
+                  "deprecated",
+                  "removed"
+                ],
+                "type": "string"
+              },
+              "version": {
+                "description": "Read Permissions : (team view module version OR user is a registry service)\nUpdate Permissions : ((team manage module version OR user is a super service OR user is a registry service) AND NOT published module preview)",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "id": {
+            "type": "string"
+          },
+          "relationships": {
+            "properties": {
+              "module": {
+                "properties": {
+                  "data": {
+                    "items": {
+                      "description": "Read Permissions : (team view module version OR user is a registry service)\nUpdate Permissions : ((team manage module version OR user is a super service OR user is a registry service) AND NOT published module preview)",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "enum": [
+                            "module"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
+          "type": {
+            "description": "Create Permissions : (team manage module version)\nDelete Permissions : (team manage module version AND NOT published module preview)",
             "type": "string"
           }
         },
@@ -12104,7 +12210,8 @@
                   "owner",
                   "token",
                   "updatedBy",
-                  "updatedDate"
+                  "updatedDate",
+                  "vcsId"
                 ],
                 "type": "string"
               },
@@ -12240,7 +12347,8 @@
                   "owner",
                   "token",
                   "updatedBy",
-                  "updatedDate"
+                  "updatedDate",
+                  "vcsId"
                 ],
                 "type": "string"
               },
@@ -27206,6 +27314,8 @@
                   "-nextRefresh",
                   "provider",
                   "-provider",
+                  "refreshRevision",
+                  "-refreshRevision",
                   "registryPath",
                   "-registryPath",
                   "source",
@@ -27245,12 +27355,14 @@
                   "name",
                   "nextRefresh",
                   "provider",
+                  "refreshRevision",
                   "registryPath",
                   "source",
                   "tagPrefix",
                   "updatedBy",
                   "updatedDate",
                   "organization",
+                  "share",
                   "ssh",
                   "vcs",
                   "version"
@@ -27270,6 +27382,7 @@
               "items": {
                 "enum": [
                   "organization",
+                  "share",
                   "ssh",
                   "vcs",
                   "version"
@@ -27507,12 +27620,14 @@
                   "name",
                   "nextRefresh",
                   "provider",
+                  "refreshRevision",
                   "registryPath",
                   "source",
                   "tagPrefix",
                   "updatedBy",
                   "updatedDate",
                   "organization",
+                  "share",
                   "ssh",
                   "vcs",
                   "version"
@@ -27532,6 +27647,7 @@
               "items": {
                 "enum": [
                   "organization",
+                  "share",
                   "ssh",
                   "vcs",
                   "version"
@@ -27651,6 +27767,262 @@
         },
         "tags": [
           "module"
+        ]
+      }
+    },
+    "/organization/{organizationId}/module/{moduleId}/relationships/share": {
+      "delete": {
+        "description": "Deletes items from the relationship share",
+        "requestBody": {
+          "content": {
+            "application/vnd.api+json": {
+              "schema": {
+                "properties": {
+                  "data": {
+                    "items": {
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "enum": [
+                            "module_share"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful response"
+          }
+        },
+        "tags": [
+          "module_share"
+        ]
+      },
+      "get": {
+        "description": "Returns the relationship identifiers for share",
+        "parameters": [
+          {
+            "description": "Filters the collection of module_share using a 'disjoint' RSQL expression",
+            "in": "query",
+            "name": "filter[module_share]",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Number of pages to return.  Can be used with page[size]",
+            "in": "query",
+            "name": "page[number]",
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Number of elements per page.  Can be used with page[number]",
+            "in": "query",
+            "name": "page[size]",
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Offset from 0 to start paginating.  Can be used with page[limit]",
+            "in": "query",
+            "name": "page[offset]",
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Maximum number of items to return.  Can be used with page[offset]",
+            "in": "query",
+            "name": "page[limit]",
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "For requesting total pages/records be included in the response page meta data",
+            "in": "query",
+            "name": "page[totals]",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "enum": [
+                              "module_share"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful response"
+          }
+        },
+        "tags": [
+          "module_share"
+        ]
+      },
+      "parameters": [
+        {
+          "description": "organization Identifier",
+          "in": "path",
+          "name": "organizationId",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "description": "module Identifier",
+          "in": "path",
+          "name": "moduleId",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "patch": {
+        "description": "Replaces the relationship share",
+        "requestBody": {
+          "content": {
+            "application/vnd.api+json": {
+              "schema": {
+                "properties": {
+                  "data": {
+                    "items": {
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "enum": [
+                            "module_share"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful response"
+          }
+        },
+        "tags": [
+          "module_share"
+        ]
+      },
+      "post": {
+        "description": "Adds items to the relationship share",
+        "requestBody": {
+          "content": {
+            "application/vnd.api+json": {
+              "schema": {
+                "properties": {
+                  "data": {
+                    "items": {
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "enum": [
+                            "module_share"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "enum": [
+                              "module_share"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful response"
+          }
+        },
+        "tags": [
+          "module_share"
         ]
       }
     },
@@ -27910,6 +28282,448 @@
         ]
       }
     },
+    "/organization/{organizationId}/module/{moduleId}/share": {
+      "get": {
+        "description": "Returns the relationship share",
+        "parameters": [
+          {
+            "description": "Sorts the collection on the selected attributes.  A prefix of '-' sorts descending",
+            "explode": false,
+            "in": "query",
+            "name": "sort",
+            "schema": {
+              "items": {
+                "enum": [
+                  "consumerId",
+                  "-consumerId",
+                  "createdBy",
+                  "-createdBy",
+                  "createdDate",
+                  "-createdDate",
+                  "updatedBy",
+                  "-updatedBy",
+                  "updatedDate",
+                  "-updatedDate",
+                  "id",
+                  "-id"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "style": "form"
+          },
+          {
+            "description": "Selects the set of module_share fields that should be returned in the result.",
+            "explode": false,
+            "in": "query",
+            "name": "fields[module_share]",
+            "schema": {
+              "items": {
+                "enum": [
+                  "consumerId",
+                  "createdBy",
+                  "createdDate",
+                  "updatedBy",
+                  "updatedDate",
+                  "module"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "style": "form"
+          },
+          {
+            "description": "Selects the set of relationships that should be expanded as a compound document in the result.",
+            "explode": false,
+            "in": "query",
+            "name": "include",
+            "schema": {
+              "items": {
+                "enum": [
+                  "module"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "style": "form"
+          },
+          {
+            "description": "Filters the collection of module_share using a 'disjoint' RSQL expression",
+            "in": "query",
+            "name": "filter[module_share]",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Number of pages to return.  Can be used with page[size]",
+            "in": "query",
+            "name": "page[number]",
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Number of elements per page.  Can be used with page[number]",
+            "in": "query",
+            "name": "page[size]",
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Offset from 0 to start paginating.  Can be used with page[limit]",
+            "in": "query",
+            "name": "page[offset]",
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Maximum number of items to return.  Can be used with page[offset]",
+            "in": "query",
+            "name": "page[limit]",
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "For requesting total pages/records be included in the response page meta data",
+            "in": "query",
+            "name": "page[totals]",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/module_share"
+                      },
+                      "type": "array"
+                    },
+                    "included": {
+                      "description": "Included resources",
+                      "items": {
+                        "properties": {
+                          "attributes": {
+                            "type": "object"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "relationships": {
+                            "type": "object"
+                          },
+                          "type": {
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "type": "array",
+                      "uniqueItems": true
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful response"
+          }
+        },
+        "tags": [
+          "module_share"
+        ]
+      },
+      "parameters": [
+        {
+          "description": "organization Identifier",
+          "in": "path",
+          "name": "organizationId",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "description": "module Identifier",
+          "in": "path",
+          "name": "moduleId",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "description": "Creates an item of type module_share and adds it to share",
+        "requestBody": {
+          "content": {
+            "application/vnd.api+json": {
+              "schema": {
+                "properties": {
+                  "data": {
+                    "$ref": "#/components/schemas/module_share"
+                  },
+                  "included": {
+                    "description": "Included resources",
+                    "items": {
+                      "properties": {
+                        "attributes": {
+                          "type": "object"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "relationships": {
+                          "type": "object"
+                        },
+                        "type": {
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "type": "array",
+                    "uniqueItems": true
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/module_share"
+                    },
+                    "included": {
+                      "description": "Included resources",
+                      "items": {
+                        "properties": {
+                          "attributes": {
+                            "type": "object"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "relationships": {
+                            "type": "object"
+                          },
+                          "type": {
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "type": "array",
+                      "uniqueItems": true
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful response"
+          }
+        },
+        "tags": [
+          "module_share"
+        ]
+      }
+    },
+    "/organization/{organizationId}/module/{moduleId}/share/{module_shareId}": {
+      "delete": {
+        "description": "Deletes an instance of type module_share",
+        "responses": {
+          "204": {
+            "description": "Successful response"
+          }
+        },
+        "tags": [
+          "module_share"
+        ]
+      },
+      "get": {
+        "description": "Returns an instance of type module_share",
+        "parameters": [
+          {
+            "description": "Selects the set of module_share fields that should be returned in the result.",
+            "explode": false,
+            "in": "query",
+            "name": "fields[module_share]",
+            "schema": {
+              "items": {
+                "enum": [
+                  "consumerId",
+                  "createdBy",
+                  "createdDate",
+                  "updatedBy",
+                  "updatedDate",
+                  "module"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "style": "form"
+          },
+          {
+            "description": "Selects the set of relationships that should be expanded as a compound document in the result.",
+            "explode": false,
+            "in": "query",
+            "name": "include",
+            "schema": {
+              "items": {
+                "enum": [
+                  "module"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "style": "form"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/module_share"
+                    },
+                    "included": {
+                      "description": "Included resources",
+                      "items": {
+                        "properties": {
+                          "attributes": {
+                            "type": "object"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "relationships": {
+                            "type": "object"
+                          },
+                          "type": {
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "type": "array",
+                      "uniqueItems": true
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful response"
+          }
+        },
+        "tags": [
+          "module_share"
+        ]
+      },
+      "parameters": [
+        {
+          "description": "organization Identifier",
+          "in": "path",
+          "name": "organizationId",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "description": "module Identifier",
+          "in": "path",
+          "name": "moduleId",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "description": "module_share Identifier",
+          "in": "path",
+          "name": "module_shareId",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "patch": {
+        "description": "Modifies an instance of type module_share",
+        "requestBody": {
+          "content": {
+            "application/vnd.api+json": {
+              "schema": {
+                "properties": {
+                  "data": {
+                    "$ref": "#/components/schemas/module_share"
+                  },
+                  "included": {
+                    "description": "Included resources",
+                    "items": {
+                      "properties": {
+                        "attributes": {
+                          "type": "object"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "relationships": {
+                          "type": "object"
+                        },
+                        "type": {
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "type": "array",
+                    "uniqueItems": true
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful response"
+          }
+        },
+        "tags": [
+          "module_share"
+        ]
+      }
+    },
     "/organization/{organizationId}/module/{moduleId}/version": {
       "get": {
         "description": "Returns the relationship version",
@@ -27928,6 +28742,10 @@
                   "-deprecationMessage",
                   "gitTag",
                   "-gitTag",
+                  "previewBranch",
+                  "-previewBranch",
+                  "previewSha256",
+                  "-previewSha256",
                   "status",
                   "-status",
                   "version",
@@ -27952,6 +28770,8 @@
                   "commit",
                   "deprecationMessage",
                   "gitTag",
+                  "previewBranch",
+                  "previewSha256",
                   "status",
                   "version",
                   "module"
@@ -28205,6 +29025,8 @@
                   "commit",
                   "deprecationMessage",
                   "gitTag",
+                  "previewBranch",
+                  "previewSha256",
                   "status",
                   "version",
                   "module"
@@ -76198,6 +77020,9 @@
     },
     {
       "name": "module"
+    },
+    {
+      "name": "module_share"
     },
     {
       "name": "module_version"

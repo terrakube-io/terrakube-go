@@ -7,6 +7,7 @@ import (
 
 // Module represents a Terrakube module resource.
 type Module struct {
+	RefreshRevision   *int64           `jsonapi:"attr,refreshRevision,omitempty"` // Read-only. Older servers omit it.
 	NextRefresh       *time.Time       `jsonapi:"attr,nextRefresh,rfc3339,omitempty"`
 	LastRefresh       *time.Time       `jsonapi:"attr,lastRefresh,rfc3339,omitempty"`
 	LastTagDetectedAt *time.Time       `jsonapi:"attr,lastTagDetectedAt,rfc3339,omitempty"`
@@ -28,6 +29,7 @@ type Module struct {
 	Organization      *Organization    `jsonapi:"relation,organization,omitempty"`
 	Vcs               *VCS             `jsonapi:"relation,vcs,omitempty"`
 	SSH               *SSH             `jsonapi:"relation,ssh,omitempty"`
+	Shares            []*ModuleShareID `jsonapi:"relation,share,omitempty"`
 	Versions          []*ModuleVersion `jsonapi:"relation,version,omitempty"`
 }
 

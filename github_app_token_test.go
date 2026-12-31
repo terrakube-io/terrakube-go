@@ -2,9 +2,12 @@ package terrakube_test
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
+	"strings"
 	"testing"
 
+	"github.com/google/jsonapi"
 	terrakube "github.com/terrakube-io/terrakube-go"
 	"github.com/terrakube-io/terrakube-go/testutil"
 )
@@ -284,4 +287,63 @@ func TestGithubAppTokenService_UpdateFields_EmptyID(t *testing.T) {
 	client := newTestClient(t, testutil.NewServer(t))
 	_, err := client.GithubAppTokens.UpdateFields(context.Background(), "", testPatch)
 	assertValidationError(t, err, "githubAppTokenID")
+}
+
+func TestGithubAppTokenVCSID(t *testing.T) {
+	t.Parallel()
+
+	const legacy = `{"data":{"type":"github_app_token","id":"old","attributes":{"owner":"example"}}}`
+	var old terrakube.GithubAppToken
+	if err := jsonapi.UnmarshalPayload(strings.NewReader(legacy), &old); err != nil {
+		t.Fatal(err)
+	}
+	if old.VCSID != nil || old.Owner != "example" {
+		t.Error("expected legacy metadata without a VCS ID")
+	}
+
+	const vcsID = "00000000-0000-4000-8000-000000000001"
+	const current = `{"data":{"type":"github_app_token","id":"new","attributes":{"owner":"example","vcsId":"` + vcsID + `"}}}`
+	var item terrakube.GithubAppToken
+	if err := jsonapi.UnmarshalPayload(strings.NewReader(current), &item); err != nil {
+		t.Fatal(err)
+	}
+	if item.VCSID == nil || *item.VCSID != vcsID {
+		t.Fatal("missing VCS ID in current metadata")
+	}
+
+	client, err := terrakube.NewClient(
+		terrakube.WithEndpoint("https://fixture.invalid"),
+		terrakube.WithToken("fixture"),
+		terrakube.WithHTTPClient(&http.Client{Transport: githubAppTokenWriteCheck{t}}),
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := client.GithubAppTokens.Create(t.Context(), &item); !terrakube.IsForbidden(err) {
+		t.Errorf("Create should return the server denial, got %v", err)
+	}
+	if _, err := client.GithubAppTokens.Update(t.Context(), &item); !terrakube.IsForbidden(err) {
+		t.Errorf("Update should return the server denial, got %v", err)
+	}
+	if item.VCSID == nil || *item.VCSID != vcsID {
+		t.Error("typed writes changed the caller's VCS ID")
+	}
+}
+
+// Inspect the legacy request entirely in memory and simulate a denied write.
+type githubAppTokenWriteCheck struct{ t *testing.T }
+
+func (c githubAppTokenWriteCheck) RoundTrip(req *http.Request) (*http.Response, error) {
+	var body jsonapi.OnePayload
+	err := json.NewDecoder(req.Body).Decode(&body)
+	_ = req.Body.Close()
+	if err != nil {
+		return nil, err
+	}
+	if body.Data == nil || body.Data.Type != "github_app_token" || body.Data.Attributes["owner"] != "example" {
+		c.t.Errorf("%s dropped legacy metadata", req.Method)
+	} else if _, ok := body.Data.Attributes["vcsId"]; ok {
+		c.t.Errorf("%s sent read-only vcsId", req.Method)
+	}
+	return &http.Response{StatusCode: http.StatusForbidden, Body: http.NoBody, Request: req}, nil
 }

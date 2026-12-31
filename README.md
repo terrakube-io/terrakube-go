@@ -67,6 +67,16 @@ ws, err := client.Workspaces.UpdateFields(ctx, orgID, wsID, terrakube.Patch{
 })
 ```
 
+### Registry modules
+
+Typed writes omit refresh metadata and share links even when a module is included in a parent request. `CreateFields` and `UpdateFields` send the fields you supply.
+
+On Terrakube 2.35, sign in as a module manager in the publishing organization to read grants with `ModuleShares.List` and `ModuleShares.Get`. A grant lets the named organization install stable releases, including deprecated versions. Previews stay private.
+
+When listing versions, use `ListOptions{Include: "module"}` to read module attributes or `ListOptions{Include: "module.share"}` to include grant IDs as well. With `"module"` alone, `Shares` stays empty even when grants exist. Use `ModuleShares.List` to check grants directly.
+
+Pin a preview to its exact version. To change its availability, use `ModuleVersions.UpdateFields` with `status` and, if needed, `deprecationMessage`.
+
 ### Policy exemption addresses
 
 Set `ResourceAddress` to an exact instance such as `module.edge["eu"].aws_instance.web[1]` once the API and all executors support resource-scoped exemptions. A nil address is omitted. To remove a restriction deliberately, use `UpdateFields` with `"resourceAddress": nil`. A sparse update keeps the existing expiry if you omit `expiresAt`. A null expiry, including a nil `ExpiresAt` in a full update, removes the time limit.
@@ -120,6 +130,7 @@ The server lets only an interactive user create tokens: `PATs.Create` answers 40
 | Workspace | `Workspaces` | Organization |
 | Module | `Modules` | Organization |
 | Module Version | `ModuleVersions` | Module |
+| Module Share | `ModuleShares` (List, Get) | Module |
 | Team | `Teams` | Organization |
 | Team Token | `TeamTokens` | Organization |
 | Template | `Templates` | Organization |
@@ -156,7 +167,7 @@ The server lets only an interactive user create tokens: `PATs.Create` answers 40
 | Provider | `Providers` | Organization |
 | Provider Version | `ProviderVersions` | Provider |
 | Implementation | `Implementations` | Provider Version |
-| GitHub App Token | `GithubAppTokens` | Top-level |
+| GitHub App Token | `GithubAppTokens` | Top-level (registry service only, read-only) |
 | Notification Configuration | `NotificationConfigurations` | Organization |
 | Notification Trigger | `NotificationTriggers` | Notification Configuration |
 | Policy Set | `PolicySets` | Organization |

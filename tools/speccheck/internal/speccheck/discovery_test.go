@@ -138,8 +138,8 @@ func TestDiscoverModels_RealClient(t *testing.T) {
 	if err != nil {
 		t.Fatalf("DiscoverModels: %v", err)
 	}
-	if len(models) != 49 {
-		t.Errorf("got %d services, want 49", len(models))
+	if len(models) != 50 {
+		t.Errorf("got %d services, want 50", len(models))
 	}
 	names := map[string]ModelInfo{}
 	for _, m := range models {
@@ -149,6 +149,9 @@ func TestDiscoverModels_RealClient(t *testing.T) {
 		if _, ok := names[absent]; ok {
 			t.Errorf("service %s discovered, want skipped", absent)
 		}
+	}
+	if share, ok := names["ModuleShares"]; !ok || share.ResourceType != "module_share" || share.FilterKey != "filter[module_share]" {
+		t.Error("ModuleShares should be discovered with its module_share type and filter")
 	}
 	mv, ok := names["ModuleVersions"]
 	if !ok {
