@@ -2,7 +2,9 @@ package terrakube_test
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
+	"reflect"
 	"testing"
 
 	terrakube "github.com/terrakube-io/terrakube-go"
@@ -13,6 +15,170 @@ func newTestCollectionReference() *terrakube.CollectionReference {
 	return &terrakube.CollectionReference{
 		ID:          "ref-1",
 		Description: new("test reference"),
+	}
+}
+
+func TestCollectionReferenceService_CreateScopes(t *testing.T) {
+	t.Parallel()
+
+	for _, tc := range []struct {
+		name string
+		ref  terrakube.CollectionReference
+		data string
+	}{
+		{
+			name: "legacy workspace",
+			ref:  terrakube.CollectionReference{Workspace: &terrakube.Workspace{ID: "ws-1"}},
+			data: `{"type":"reference","attributes":{"description":"link"},
+				"relationships":{"workspace":{"data":{"type":"workspace","id":"ws-1"}}}}`,
+		},
+		{
+			name: "workspace",
+			ref:  terrakube.CollectionReference{Scope: new(terrakube.CollectionReferenceScopeWorkspace), Workspace: &terrakube.Workspace{ID: "ws-1"}},
+			data: `{"type":"reference","attributes":{"description":"link","scope":"WORKSPACE"},
+				"relationships":{"workspace":{"data":{"type":"workspace","id":"ws-1"}}}}`,
+		},
+		{
+			name: "project",
+			ref:  terrakube.CollectionReference{Scope: new(terrakube.CollectionReferenceScopeProject), Project: &terrakube.Project{ID: "pr-1"}},
+			data: `{"type":"reference","attributes":{"description":"link","scope":"PROJECT"},
+				"relationships":{"project":{"data":{"type":"project","id":"pr-1"}}}}`,
+		},
+		{
+			name: "organization",
+			ref:  terrakube.CollectionReference{Scope: new(terrakube.CollectionReferenceScopeOrganization)},
+			data: `{"type":"reference","attributes":{"description":"link","scope":"ORGANIZATION"}}`,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			tc.ref.Description = new("link")
+			var want map[string]any
+			if err := json.Unmarshal([]byte(tc.data), &want); err != nil {
+				t.Fatal(err)
+			}
+			srv := testutil.NewServer(t)
+			srv.HandleFunc("POST /api/v1/organization/org-1/collection/col-1/reference", func(w http.ResponseWriter, r *http.Request) {
+				// Missing fields must stay absent. Even an explicit null would break older servers.
+				if got := decodeDocument(t, r)["data"]; !reflect.DeepEqual(got, want) {
+					t.Errorf("data = %v, want %v", got, want)
+				}
+				want["id"] = "ref-1"
+				w.Header().Set("Content-Type", "application/vnd.api+json")
+				w.WriteHeader(http.StatusCreated)
+				if err := json.NewEncoder(w).Encode(map[string]any{"data": want}); err != nil {
+					t.Error(err)
+				}
+			})
+
+			client := newTestClient(t, srv)
+			got, err := client.CollectionReferences.Create(t.Context(), "org-1", "col-1", &tc.ref)
+			if err != nil {
+				t.Fatal(err)
+			}
+			tc.ref.ID = "ref-1"
+			if !reflect.DeepEqual(got, &tc.ref) {
+				t.Errorf("created = %+v, want %+v", got, tc.ref)
+			}
+		})
+	}
+}
+
+func TestCollectionReferenceService_CreateFieldsProject(t *testing.T) {
+	t.Parallel()
+	srv := testutil.NewServer(t)
+	srv.HandleFunc("POST /api/v1/organization/org-1/collection/col-1/reference", func(w http.ResponseWriter, r *http.Request) {
+		var want map[string]any
+		err := json.Unmarshal([]byte(`{"data":{"type":"reference","attributes":{"scope":"PROJECT"},
+			"relationships":{"project":{"data":{"type":"project","id":"pr-1"}}}}}`), &want)
+		if err != nil {
+			t.Error(err)
+			return
+		}
+		if got := decodeDocument(t, r); !reflect.DeepEqual(got, want) {
+			t.Errorf("sparse create = %v, want %v", got, want)
+		}
+		testutil.WriteJSONAPI(t, w, http.StatusCreated, &terrakube.CollectionReference{
+			ID: "ref-1", Scope: new("PROJECT"), Project: &terrakube.Project{ID: "pr-1"},
+		})
+	})
+
+	refs := newTestClient(t, srv).CollectionReferences
+	got, err := refs.CreateFields(t.Context(), "org-1", "col-1", terrakube.Patch{
+		Attributes:    map[string]any{"scope": terrakube.CollectionReferenceScopeProject},
+		Relationships: map[string]terrakube.Relationship{"project": {Type: "project", ID: new("pr-1")}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.ID != "ref-1" || got.Scope == nil || *got.Scope != "PROJECT" || got.Project == nil || got.Project.ID != "pr-1" || got.Workspace != nil {
+		t.Errorf("unexpected project reference: %+v", got)
+	}
+}
+
+func TestCollectionReferenceService_ListScopes(t *testing.T) {
+	t.Parallel()
+	srv := testutil.NewServer(t)
+	list := func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/vnd.api+json")
+		_, err := w.Write([]byte(`{"data":[
+            {"type":"reference","id":"r1","attributes":{"scope":"WORKSPACE"},"relationships":{"workspace":{"data":{"type":"workspace","id":"ws-1"}}}},
+            {"type":"reference","id":"r2","attributes":{"scope":"PROJECT"},"relationships":{"project":{"data":{"type":"project","id":"pr-1"}}}},
+            {"type":"reference","id":"r3","attributes":{"scope":"ORGANIZATION"}}
+        ]}`))
+		if err != nil {
+			t.Error(err)
+		}
+	}
+	srv.HandleFunc("GET /api/v1/organization/org-1/collection/col-1/reference", list)
+	srv.HandleFunc("GET /api/v1/reference", list)
+	want := []*terrakube.CollectionReference{
+		{ID: "r1", Scope: new(terrakube.CollectionReferenceScopeWorkspace), Workspace: &terrakube.Workspace{ID: "ws-1"}},
+		{ID: "r2", Scope: new(terrakube.CollectionReferenceScopeProject), Project: &terrakube.Project{ID: "pr-1"}},
+		{ID: "r3", Scope: new(terrakube.CollectionReferenceScopeOrganization)},
+	}
+
+	refs := newTestClient(t, srv).CollectionReferences
+	nested, err := refs.List(t.Context(), "org-1", "col-1", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	top, err := refs.ListTopLevel(t.Context(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(nested, want) || !reflect.DeepEqual(top, want) {
+		t.Error("expected workspace, project and organization targets on both list endpoints")
+	}
+}
+
+func TestCollectionReferenceService_UpdateDescriptionKeepsProject(t *testing.T) {
+	t.Parallel()
+	srv := testutil.NewServer(t)
+	srv.HandleFunc("PATCH /api/v1/reference/ref-1", func(w http.ResponseWriter, r *http.Request) {
+		want := map[string]any{"type": "reference", "id": "ref-1", "attributes": map[string]any{"description": "new"}}
+		if got := decodeDocument(t, r)["data"]; !reflect.DeepEqual(got, want) {
+			t.Errorf("description patch = %v, want %v", got, want)
+		}
+		w.WriteHeader(http.StatusNoContent)
+	})
+	want := &terrakube.CollectionReference{
+		ID: "ref-1", Description: new("new"),
+		Scope:      new(terrakube.CollectionReferenceScopeProject),
+		Project:    &terrakube.Project{ID: "pr-1"},
+		Collection: &terrakube.Collection{ID: "col-1"},
+	}
+	srv.HandleFunc("GET /api/v1/reference/ref-1", func(w http.ResponseWriter, _ *http.Request) {
+		testutil.WriteJSONAPI(t, w, http.StatusOK, want)
+	})
+	refs := newTestClient(t, srv).CollectionReferences
+	got, err := refs.UpdateFields(t.Context(), "ref-1", terrakube.Patch{Attributes: map[string]any{"description": "new"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("refreshed reference = %+v, want %+v", got, want)
 	}
 }
 
